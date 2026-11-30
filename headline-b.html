@@ -836,6 +836,18 @@ fbq('track', 'PageView');
 #quiz-overlay .quiz-auto-note[hidden]{display:none!important}
 #quiz-overlay .lead-offer-area{grid-column:1/-1;display:grid;gap:10px;width:min(440px,100%);margin-inline:auto}
 #quiz-overlay .lead-offer-area .cta{justify-self:center;min-height:44px}
+/* Give the headline more room without leaving a blank band after the quiz. */
+.hero #hero-heading .ignite-headline-primary,
+.hero #hero-heading .ignite-headline-guarantee:not(:has(.ignite-headline-primary)){
+ font-size:clamp(34px,9.3vw,84px)!important;line-height:1.04!important;letter-spacing:-.048em;text-wrap:balance;
+}
+.hero:has(#quiz-overlay){padding-bottom:4px!important}
+.hero #quiz-overlay:not(.hidden){margin:clamp(24px,3.8vw,40px) auto 4px!important}
+.hero + #proof{padding-top:clamp(8px,1.5vw,16px)!important}
+.hero + #proof #ignite-proof-title{margin-top:0}
+.hero #quiz-overlay #quiz-error:empty{min-height:0;margin:0}
+.ignite-hero-details{text-align:center;padding:clamp(24px,4vw,46px) 0}
+.ignite-hero-details .ignite-offer-box{margin:0 auto}
 </style>
 </head>
 <body>
@@ -878,6 +890,43 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 </div>
 </div></div>
 </div></section></div>
+</div></section>
+<section class="ignite-proof-section" id="proof" aria-labelledby="ignite-proof-title">
+  <div class="container">
+    <div class="ignite-proof-header">
+      <div>
+        <h2 id="ignite-proof-title">Real Work. <span class="ignite-red-flow">Real Proof.</span></h2>
+        <p>Browse examples of work and results delivered by Ignite. Tap an image to take a closer look.</p>
+      </div>
+
+    </div>
+    <div class="ignite-proof-marquee" id="ignite-proof-marquee" role="region" aria-roledescription="carousel" aria-label="Continuously moving examples of Ignite work and results">
+      <div class="ignite-proof-marquee-track">
+        <div class="ignite-proof-set" id="ignite-proof-original-set"><div class="ignite-proof-slide" data-proof-index="0" role="button" tabindex="0" aria-label="Enlarge proof image 1 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a3da1bb355a0e846b4dcd98.jpg" alt="Example of Ignite work or results, image 1 of 10" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="1" role="button" tabindex="0" aria-label="Enlarge proof image 2 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a3da1bbe4daecfbb48dc348.jpg" alt="Example of Ignite work or results, image 2 of 10" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="2" role="button" tabindex="0" aria-label="Enlarge proof image 3 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a2f517ab9af5312bc2f2c3d.jpg" alt="Example of Ignite work or results, image 3 of 10" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="3" role="button" tabindex="0" aria-label="Enlarge proof image 4 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a2f517ab9af5312bc2f2c37.jpg" alt="Example of Ignite work or results, image 4 of 10" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="4" role="button" tabindex="0" aria-label="Enlarge proof image 5 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a9c7797e29b3baf97d6ef7c.png" alt="Example of Ignite work or results, image 5 of 10" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="5" role="button" tabindex="0" aria-label="Enlarge proof image 6 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a9c777be29b3baf97d6ed01.png" alt="Example of Ignite work or results, image 6 of 10" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="6" role="button" tabindex="0" aria-label="Enlarge proof image 7 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ab1d3002e45fddc3853b9a0.jpeg" alt="Example of Ignite work or results, image 7 of 10" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="7" role="button" tabindex="0" aria-label="Enlarge proof image 8 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac5206617216aa3b2a9f59f.png" alt="Example of Ignite work or results, image 8 of 10" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="8" role="button" tabindex="0" aria-label="Enlarge proof image 9 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac520adbbad531ac8f0182d.png" alt="Example of Ignite work or results, image 9 of 10" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="9" role="button" tabindex="0" aria-label="Enlarge proof image 10 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac520887d735ea2a1627246.png" alt="Example of Ignite work or results, image 10 of 10" loading="lazy" decoding="async"></div></div>
+        <div class="ignite-proof-set" aria-hidden="true"><div class="ignite-proof-slide" data-proof-index="0" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a3da1bb355a0e846b4dcd98.jpg" alt="" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="1" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a3da1bbe4daecfbb48dc348.jpg" alt="" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="2" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a2f517ab9af5312bc2f2c3d.jpg" alt="" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="3" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a2f517ab9af5312bc2f2c37.jpg" alt="" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="4" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a9c7797e29b3baf97d6ef7c.png" alt="" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="5" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a9c777be29b3baf97d6ed01.png" alt="" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="6" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ab1d3002e45fddc3853b9a0.jpeg" alt="" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="7" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac5206617216aa3b2a9f59f.png" alt="" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="8" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac520adbbad531ac8f0182d.png" alt="" loading="lazy" decoding="async"></div>
+<div class="ignite-proof-slide" data-proof-index="9" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac520887d735ea2a1627246.png" alt="" loading="lazy" decoding="async"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="ignite-hero-details"><div class="container">
  <p class="hero-subheadline">We use AI and custom systems to help you book more jobs and make more money.</p>
  <div class="ignite-offer-box">Better lead flow. Faster follow-up. More booked jobs. <strong>Built around the service you provide, not a generic marketing template.</strong></div>
 </div></section>
@@ -943,41 +992,6 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 </section>
 <section class="ignite-testimonial" aria-label="Ignite client testimonial"><div class="container"> <h2 class="ignite-video-heading">Hear What <span class="ignite-red-flow">an Ignite Client Has to Say.</span></h2>
  <div class="ignite-video-frame"><div class="ignite-video-box"><video id="ignite-client-video" controls playsinline preload="none" aria-label="Ignite client testimonial"><source src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a336b225408771d165c7749.mp4" type="video/mp4">Your browser does not support video playback.</video></div></div></div></section>
-<section class="ignite-proof-section" id="proof" aria-labelledby="ignite-proof-title">
-  <div class="container">
-    <div class="ignite-proof-header">
-      <div>
-        <h2 id="ignite-proof-title">Real Work. <span class="ignite-red-flow">Real Proof.</span></h2>
-        <p>Browse examples of work and results delivered by Ignite. Tap an image to take a closer look.</p>
-      </div>
-
-    </div>
-    <div class="ignite-proof-marquee" id="ignite-proof-marquee" role="region" aria-roledescription="carousel" aria-label="Continuously moving examples of Ignite work and results">
-      <div class="ignite-proof-marquee-track">
-        <div class="ignite-proof-set" id="ignite-proof-original-set"><div class="ignite-proof-slide" data-proof-index="0" role="button" tabindex="0" aria-label="Enlarge proof image 1 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a3da1bb355a0e846b4dcd98.jpg" alt="Example of Ignite work or results, image 1 of 10" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="1" role="button" tabindex="0" aria-label="Enlarge proof image 2 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a3da1bbe4daecfbb48dc348.jpg" alt="Example of Ignite work or results, image 2 of 10" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="2" role="button" tabindex="0" aria-label="Enlarge proof image 3 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a2f517ab9af5312bc2f2c3d.jpg" alt="Example of Ignite work or results, image 3 of 10" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="3" role="button" tabindex="0" aria-label="Enlarge proof image 4 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a2f517ab9af5312bc2f2c37.jpg" alt="Example of Ignite work or results, image 4 of 10" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="4" role="button" tabindex="0" aria-label="Enlarge proof image 5 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a9c7797e29b3baf97d6ef7c.png" alt="Example of Ignite work or results, image 5 of 10" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="5" role="button" tabindex="0" aria-label="Enlarge proof image 6 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a9c777be29b3baf97d6ed01.png" alt="Example of Ignite work or results, image 6 of 10" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="6" role="button" tabindex="0" aria-label="Enlarge proof image 7 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ab1d3002e45fddc3853b9a0.jpeg" alt="Example of Ignite work or results, image 7 of 10" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="7" role="button" tabindex="0" aria-label="Enlarge proof image 8 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac5206617216aa3b2a9f59f.png" alt="Example of Ignite work or results, image 8 of 10" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="8" role="button" tabindex="0" aria-label="Enlarge proof image 9 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac520adbbad531ac8f0182d.png" alt="Example of Ignite work or results, image 9 of 10" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="9" role="button" tabindex="0" aria-label="Enlarge proof image 10 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac520887d735ea2a1627246.png" alt="Example of Ignite work or results, image 10 of 10" loading="lazy" decoding="async"></div></div>
-        <div class="ignite-proof-set" aria-hidden="true"><div class="ignite-proof-slide" data-proof-index="0" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a3da1bb355a0e846b4dcd98.jpg" alt="" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="1" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a3da1bbe4daecfbb48dc348.jpg" alt="" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="2" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a2f517ab9af5312bc2f2c3d.jpg" alt="" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="3" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a2f517ab9af5312bc2f2c37.jpg" alt="" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="4" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a9c7797e29b3baf97d6ef7c.png" alt="" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="5" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a9c777be29b3baf97d6ed01.png" alt="" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="6" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ab1d3002e45fddc3853b9a0.jpeg" alt="" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="7" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac5206617216aa3b2a9f59f.png" alt="" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="8" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac520adbbad531ac8f0182d.png" alt="" loading="lazy" decoding="async"></div>
-<div class="ignite-proof-slide" data-proof-index="9" aria-hidden="true"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6ac520887d735ea2a1627246.png" alt="" loading="lazy" decoding="async"></div></div>
-      </div>
-    </div>
-  </div>
-</section>
 <dialog id="ignite-proof-lightbox" class="ignite-proof-lightbox" aria-label="Enlarged proof image">
   <div class="ignite-proof-lightbox-top">
     <span id="ignite-proof-lightbox-count" aria-live="polite">01 / 10</span>

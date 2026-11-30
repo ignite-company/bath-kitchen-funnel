@@ -920,6 +920,16 @@ fbq('track', 'PageView');
 #quiz-overlay .quiz-auto-note[hidden]{display:none!important}
 #quiz-overlay .lead-offer-area{grid-column:1/-1;display:grid;gap:10px;width:min(440px,100%);margin-inline:auto}
 #quiz-overlay .lead-offer-area .cta{justify-self:center;min-height:44px}
+/* Give the headline more room without leaving a blank band after the quiz. */
+.hero #hero-heading .ignite-headline-primary,
+.hero #hero-heading .ignite-headline-guarantee:not(:has(.ignite-headline-primary)){
+ font-size:clamp(34px,9.3vw,84px)!important;line-height:1.04!important;letter-spacing:-.048em;text-wrap:balance;
+}
+.hero:has(#quiz-overlay){padding-bottom:4px!important}
+.hero #quiz-overlay:not(.hidden){margin:clamp(24px,3.8vw,40px) auto 4px!important}
+.hero + #proof{padding-top:clamp(8px,1.5vw,16px)!important}
+.hero + #proof #ignite-proof-title{margin-top:0}
+.hero #quiz-overlay #quiz-error:empty{min-height:0;margin:0}
 </style>
 </head>
 <body>
