@@ -1059,16 +1059,15 @@ function formatUSPhone(value){
  return /^\d{10}$/.test(digits)?'('+digits.slice(0,3)+') '+digits.slice(3,6)+'-'+digits.slice(6):String(value||'').trim();
 }
 
-/* Only redirect after HighLevel reports a completed booking. */
-const PRE_CALL_URL='https://before-call.vercel.app/';
+/* Record the completed booking without sending visitors to another page. */
 const CALENDAR_MESSAGE_ORIGINS=new Set([
  'https://api.leadconnectorhq.com',
  'https://widgets.leadconnectorhq.com',
  'https://widgets.gohighlevel.com'
 ]);
-let preCallRedirecting=false;
+let bookingConfirmed=false;
 window.addEventListener('message',event=>{
- if(preCallRedirecting || !CALENDAR_MESSAGE_ORIGINS.has(event.origin))return;
+ if(bookingConfirmed || !CALENDAR_MESSAGE_ORIGINS.has(event.origin))return;
  const calendar=$('calendar');
  if(event.source!==calendar.contentWindow || $('booking-reveal').classList.contains('hidden'))return;
  let data=event.data;
@@ -1090,8 +1089,7 @@ window.addEventListener('message',event=>{
  );
  if(!completed)return;
  trackEvent('booking_confirmed',{booking_provider:'highlevel',transport_type:'beacon'});
- preCallRedirecting=true;
- window.location.assign(PRE_CALL_URL);
+ bookingConfirmed=true;
 });
 
 const phoneInput=$('phone');
