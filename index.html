@@ -3243,6 +3243,12 @@ fbq('track', 'PageView');
 
       bookingConfirmed = true;
       trackBookingEvent("booking_confirmed");
+      // Keep confirmed calendar bookings distinct from the legacy quiz Lead event.
+      if (Array.isArray(data) && data[0] === "msgsndr-booking-complete" &&
+          data[1]?.calendarId === "SmqZP8xY90P4YKenFu50" &&
+          typeof window.fbq === "function") {
+        window.fbq("trackSingle", "1822916335803108", "Schedule");
+      }
     });
 
     document.querySelectorAll("[data-ignite-booking]").forEach(function (link) {
