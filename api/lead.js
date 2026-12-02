@@ -51,9 +51,12 @@ module.exports = async function handler(req,res) {
   // Keep earlier quiz versions working while supporting capacity-based qualification.
   const isCapacityFlow = data.funnel_version === 'service_business_v3';
   const isBathroomOffer = isCapacityFlow && data.question_set === 'bathroom_estimates';
+  const isGeneralEstimateOffer = isCapacityFlow && data.question_set === 'home_service_estimates';
+  const isEstimateOffer = isBathroomOffer || isGeneralEstimateOffer;
   const isConstructionApplication = data.readiness != null;
-  if(isBathroomOffer) {
-    if(!isChoice(bathroomAnswers.remodels,data.monthly_bathroom_remodels)) return send(res,400,{error:'Please select how many bathroom remodels you do each month'});
+  if(isEstimateOffer) {
+    if(isGeneralEstimateOffer && !['construction_roofing','mechanical_trades','outdoor_services','flooring_coatings','junk_cleaning','other_service'].includes(data.project_type)) return send(res,400,{error:'Please choose your service category'});
+    if(isBathroomOffer && !isChoice(bathroomAnswers.remodels,data.monthly_bathroom_remodels)) return send(res,400,{error:'Please select how many bathroom remodels you do each month'});
     if(!validText(data.service_area,150,2)) return send(res,400,{error:'Please enter your city or ZIP and how far you travel'});
     if(!isChoice(bathroomAnswers.revenue,data.monthly_revenue)) return send(res,400,{error:'Please select your monthly business revenue'});
     if(!isChoice(bathroomAnswers.capacity,data.capacity)) return send(res,400,{error:'Please choose whether you can handle more work'});
@@ -65,12 +68,12 @@ module.exports = async function handler(req,res) {
   }
   if(data.project_type != null && !allowed.project_type.includes(data.project_type)) return send(res,400,{error:'Invalid business type'});
   // Require the current four revenue bands for service-business funnels.
-  if(!isBathroomOffer && ['service_business_v2','service_business_v3'].includes(data.funnel_version) && !['5k_10k','10k_30k','30k_60k','60k_100k'].includes(data.monthly_revenue)) return send(res,400,{error:'Please select your monthly business revenue'});
-  if(isCapacityFlow && !isBathroomOffer && !['interior_remodeling','roofing','masonry_hardscaping','landscaping','junk_removal','construction_roofing','mechanical_trades','outdoor_services','flooring_coatings','junk_cleaning','other_service'].includes(data.project_type)) return send(res,400,{error:'Please choose your service category'});
-  if(isCapacityFlow && !isBathroomOffer && !['0','1_2','3_5','6_10','10_plus'].includes(data.capacity)) return send(res,400,{error:'Please choose how many additional projects you can take on'});
+  if(!isEstimateOffer && ['service_business_v2','service_business_v3'].includes(data.funnel_version) && !['5k_10k','10k_30k','30k_60k','60k_100k'].includes(data.monthly_revenue)) return send(res,400,{error:'Please select your monthly business revenue'});
+  if(isCapacityFlow && !isEstimateOffer && !['interior_remodeling','roofing','masonry_hardscaping','landscaping','junk_removal','construction_roofing','mechanical_trades','outdoor_services','flooring_coatings','junk_cleaning','other_service'].includes(data.project_type)) return send(res,400,{error:'Please choose your service category'});
+  if(isCapacityFlow && !isEstimateOffer && !['0','1_2','3_5','6_10','10_plus'].includes(data.capacity)) return send(res,400,{error:'Please choose how many additional projects you can take on'});
   if(data.monthly_inquiries != null && !allowed.monthly_inquiries.includes(data.monthly_inquiries)) return send(res,400,{error:'Invalid lead volume'});
   // Allow legacy open forms to send these fields, but never require them.
-  for(const key of ['monthly_revenue','capacity']) if(!isBathroomOffer && data[key] != null && !allowed[key].includes(data[key])) return send(res,400,{error:'Invalid qualification answer'});
+  for(const key of ['monthly_revenue','capacity']) if(!isEstimateOffer && data[key] != null && !allowed[key].includes(data[key])) return send(res,400,{error:'Invalid qualification answer'});
   const gaps = Array.isArray(data.biggest_gaps) ? [...new Set(data.biggest_gaps)] : (typeof data.biggest_gap === 'string' ? [data.biggest_gap] : []);
   if((!isCapacityFlow && !gaps.length) || gaps.length > allowed.biggest_gap.length || !gaps.every(value=>typeof value==='string' && allowed.biggest_gap.includes(value))){
     return send(res,400,{error:'Select at least one business challenge'});
@@ -111,8 +114,8 @@ module.exports = async function handler(req,res) {
     phone:normalizedPhone,
     service_area:serviceArea||null,
     website:data.website?limited(data.website,250):null,
-    project_type:isBathroomOffer?'bathrooms':(data.project_type??'junk_removal'),monthly_revenue:data.monthly_revenue??null,monthly_inquiries:isBathroomOffer?null:(data.monthly_inquiries??null),readiness:isBathroomOffer?null:(data.readiness??null),
-    biggest_gap:isCapacityFlow?null:(gaps[0]??null),biggest_gaps:isCapacityFlow?[]:gaps,capacity:isBathroomOffer?bathroomAnswers.capacityStorage[data.capacity]:(data.capacity??null),consent:true,source:'home_services_funnel',
+    project_type:isBathroomOffer?'bathrooms':(data.project_type??'junk_removal'),monthly_revenue:data.monthly_revenue??null,monthly_inquiries:isEstimateOffer?null:(data.monthly_inquiries??null),readiness:isEstimateOffer?null:(data.readiness??null),
+    biggest_gap:isCapacityFlow?null:(gaps[0]??null),biggest_gaps:isCapacityFlow?[]:gaps,capacity:isEstimateOffer?bathroomAnswers.capacityStorage[data.capacity]:(data.capacity??null),consent:true,source:'home_services_funnel',
     ...(isBathroomOffer?{monthly_bathroom_remodels:data.monthly_bathroom_remodels}:{}),
     utm_source:limited(data.utm_source,100)||null,
     utm_medium:limited(data.utm_medium,100)||null,
@@ -154,7 +157,7 @@ module.exports = async function handler(req,res) {
         website: payload.website,
         project_type: payload.project_type,
         monthly_revenue: payload.monthly_revenue,
-        monthly_revenue_text: isBathroomOffer?bathroomAnswers.revenue[data.monthly_revenue]:({under_20k:'Under $20,000', '20k_50k':'$20,000–$49,999','50k_100k':'$50,000–$99,999', '100k_plus':'$100,000+', '5k_10k':'$5,000–$10,000', '10k_30k':'$10,000–$30,000', '30k_60k':'$30,000–$60,000', '60k_100k':'$60,000–$100,000'}[payload.monthly_revenue] || payload.monthly_revenue),
+        monthly_revenue_text: isEstimateOffer?bathroomAnswers.revenue[data.monthly_revenue]:({under_20k:'Under $20,000', '20k_50k':'$20,000–$49,999','50k_100k':'$50,000–$99,999', '100k_plus':'$100,000+', '5k_10k':'$5,000–$10,000', '10k_30k':'$10,000–$30,000', '30k_60k':'$30,000–$60,000', '60k_100k':'$60,000–$100,000'}[payload.monthly_revenue] || payload.monthly_revenue),
         monthly_inquiries: payload.monthly_inquiries,
         readiness: payload.readiness,
         readiness_text: {ready_now:'Yes, ready to implement',need_details:'Open to learning more',not_ready:'Not ready right now'}[payload.readiness] || null,
@@ -166,7 +169,7 @@ module.exports = async function handler(req,res) {
         biggest_gaps_text: payload.biggest_gaps.join(', '),
         biggest_gap_display: {not_enough_leads:'Not enough homeowner inquiries',lead_quality:'Too many price shoppers',low_conversion:'Consultations not becoming jobs',poor_follow_up:'Estimates and leads go cold',inconsistent_growth:'Unpredictable project pipeline'}[payload.biggest_gap] || payload.biggest_gap,
         capacity: payload.capacity,
-        capacity_text: isBathroomOffer?bathroomAnswers.capacity[data.capacity]:({yes:'Has room for more jobs',limited:'Limited availability',booked_out:'Fully booked',unsure:'Not sure','0':'0 additional projects','1_2':'1–2 additional projects','3_5':'3–5 additional projects','6_10':'6–10 additional projects', '10_plus':'10+ additional projects'}[payload.capacity] || payload.capacity),
+        capacity_text: isEstimateOffer?bathroomAnswers.capacity[data.capacity]:({yes:'Has room for more jobs',limited:'Limited availability',booked_out:'Fully booked',unsure:'Not sure','0':'0 additional projects','1_2':'1–2 additional projects','3_5':'3–5 additional projects','6_10':'6–10 additional projects', '10_plus':'10+ additional projects'}[payload.capacity] || payload.capacity),
         ...(isBathroomOffer?{monthly_bathroom_remodels:payload.monthly_bathroom_remodels,monthly_bathroom_remodels_text:bathroomAnswers.remodels[payload.monthly_bathroom_remodels]}:{}),
         consent: true,
         source: ['service_business_v2','service_business_v3'].includes(data.funnel_version) ? 'Ignite Service Business Funnel' : (['kitchens','bathrooms','both'].includes(payload.project_type) ? 'Ignite Kitchen & Bath Funnel' : 'Ignite Home Services Funnel'),
