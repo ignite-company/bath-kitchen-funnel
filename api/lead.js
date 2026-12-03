@@ -49,12 +49,17 @@ module.exports = async function handler(req,res) {
   // Honeypot. Never create records for bots filling hidden fields.
   if(data.other_field) return send(res,201,{ok:true});
   // Keep earlier quiz versions working while supporting capacity-based qualification.
+  const isTerritoryFlow = data.funnel_version === 'territory_booking_v1';
   const isCapacityFlow = data.funnel_version === 'service_business_v3';
   const isBathroomOffer = isCapacityFlow && data.question_set === 'bathroom_estimates';
   const isGeneralEstimateOffer = isCapacityFlow && data.question_set === 'home_service_estimates';
   const isEstimateOffer = isBathroomOffer || isGeneralEstimateOffer;
   const isConstructionApplication = data.readiness != null;
-  if(isEstimateOffer) {
+  if(isTerritoryFlow) {
+    if(typeof data.service_area !== 'string' || !/^[0-9]{5}$/.test(data.service_area.trim())) return send(res,400,{error:'Please enter a 5-digit ZIP code'});
+    if(!['under_20k','20k_50k','50k_100k','100k_plus'].includes(data.monthly_revenue)) return send(res,400,{error:'Please choose your monthly sales range'});
+    if(data.project_type !== 'remodeling' || ['monthly_inquiries','capacity','readiness','biggest_gap','biggest_gaps','monthly_bathroom_remodels'].some(key=>data[key]!=null)) return send(res,400,{error:'Invalid qualification answers'});
+  } else if(isEstimateOffer) {
     if(isGeneralEstimateOffer && !['construction_roofing','mechanical_trades','outdoor_services','flooring_coatings','junk_cleaning','other_service'].includes(data.project_type)) return send(res,400,{error:'Please choose your service category'});
     if(isBathroomOffer && !isChoice(bathroomAnswers.remodels,data.monthly_bathroom_remodels)) return send(res,400,{error:'Please select how many bathroom remodels you do each month'});
     if(!validText(data.service_area,150,2)) return send(res,400,{error:'Please enter your city or ZIP and how far you travel'});
@@ -75,7 +80,7 @@ module.exports = async function handler(req,res) {
   // Allow legacy open forms to send these fields, but never require them.
   for(const key of ['monthly_revenue','capacity']) if(!isEstimateOffer && data[key] != null && !allowed[key].includes(data[key])) return send(res,400,{error:'Invalid qualification answer'});
   const gaps = Array.isArray(data.biggest_gaps) ? [...new Set(data.biggest_gaps)] : (typeof data.biggest_gap === 'string' ? [data.biggest_gap] : []);
-  if((!isCapacityFlow && !gaps.length) || gaps.length > allowed.biggest_gap.length || !gaps.every(value=>typeof value==='string' && allowed.biggest_gap.includes(value))){
+  if((!isCapacityFlow && !isTerritoryFlow && !gaps.length) || gaps.length > allowed.biggest_gap.length || !gaps.every(value=>typeof value==='string' && allowed.biggest_gap.includes(value))){
     return send(res,400,{error:'Select at least one business challenge'});
   }
   // Support a single Name field while remaining compatible with older saved forms.
@@ -172,8 +177,9 @@ module.exports = async function handler(req,res) {
         capacity_text: isEstimateOffer?bathroomAnswers.capacity[data.capacity]:({yes:'Has room for more jobs',limited:'Limited availability',booked_out:'Fully booked',unsure:'Not sure','0':'0 additional projects','1_2':'1–2 additional projects','3_5':'3–5 additional projects','6_10':'6–10 additional projects', '10_plus':'10+ additional projects'}[payload.capacity] || payload.capacity),
         ...(isBathroomOffer?{monthly_bathroom_remodels:payload.monthly_bathroom_remodels,monthly_bathroom_remodels_text:bathroomAnswers.remodels[payload.monthly_bathroom_remodels]}:{}),
         consent: true,
+        ...(isTerritoryFlow ? {service_zip: payload.service_area, qualification_status: payload.monthly_revenue === 'under_20k' ? 'under_20k_review' : '20k_plus'} : {}),
         source: ['service_business_v2','service_business_v3'].includes(data.funnel_version) ? 'Ignite Service Business Funnel' : (['kitchens','bathrooms','both'].includes(payload.project_type) ? 'Ignite Kitchen & Bath Funnel' : 'Ignite Home Services Funnel'),
-        funnel_version: ['service_business_v2','service_business_v3'].includes(data.funnel_version) ? data.funnel_version : null,
+        funnel_version: ['territory_booking_v1','service_business_v2','service_business_v3'].includes(data.funnel_version) ? data.funnel_version : null,
         utm_source: payload.utm_source,
         utm_medium: payload.utm_medium,
         utm_campaign: payload.utm_campaign,

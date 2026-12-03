@@ -1959,6 +1959,31 @@ fbq('track', 'PageView');
     cursor: pointer;
   }
   .ignite-booking-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #ignite-booking-dialog:not(.calendar-ready) {
+    width: min(520px, calc(100% - 24px));
+    height: auto;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  #ignite-booking-dialog [hidden] { display: none !important; }
+  .ignite-intake { overflow-y: auto; padding: clamp(16px, 4vw, 26px); }
+  .ignite-intake h3 { margin: 0 0 16px; font-size: clamp(21px, 5vw, 26px); line-height: 1.2; color: #fff; }
+  .ignite-intake label:not(.ignite-intake-consent) { display: block; margin: 0 0 12px; color: #eee; font-size: 14px; }
+  .ignite-intake input:not([type="checkbox"]) {
+    display: block; box-sizing: border-box; width: 100%; margin-top: 6px; padding: 10px 12px;
+    min-height: 45px; border: 1px solid #4b4b53; border-radius: 8px;
+    color: #fff; background: #1b1b20; font: 16px Inter, Arial, sans-serif;
+  }
+  .ignite-intake button { min-height: 44px; padding: 10px 14px; border: 1px solid #4b4b53; border-radius: 8px; color: #fff; background: #222227; font: 700 15px Inter, Arial, sans-serif; cursor: pointer; }
+  .ignite-intake button:active { background: #a91624; }
+  .ignite-intake button:focus-visible, .ignite-intake input:focus-visible { outline: 2px solid #ff7b82; outline-offset: 2px; }
+  .ignite-intake button:disabled { opacity: .65; cursor: wait; }
+  .ignite-intake button.ignite-intake-next { background: #b91924; border-color: #ef3943; }
+  .ignite-intake-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
+  .ignite-intake-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+  .ignite-intake-consent { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0; color: #ddd; font-size: 13px; line-height: 1.4; }
+  .ignite-intake-consent input { margin: 3px 0 0; accent-color: #e22833; }
+  .ignite-intake-error { margin: 10px 0 0; color: #ff9da2; font-size: 14px; }
   .ignite-booking-frame { display: block; flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
   @media (max-width: 600px) {
     #ignite-booking-dialog {
@@ -3213,7 +3238,40 @@ fbq('track', 'PageView');
     <h2 id="ignite-booking-title">Check Your Territory &amp; Claim Your Estimates</h2>
     <button class="ignite-booking-close" type="button" aria-label="Close appointment calendar" autofocus>×</button>
   </div>
-  <iframe class="ignite-booking-frame" title="Ignite appointment calendar" allow="clipboard-write"></iframe>
+  <div id="ignite-territory-intake" class="ignite-intake">
+    <form id="ignite-territory-zip">
+      <h3 tabindex="-1">Where do you usually work?</h3>
+      <label>Enter your ZIP code
+        <input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required placeholder="5-digit ZIP code" title="Enter a 5-digit ZIP code">
+      </label>
+      <button type="submit" class="ignite-intake-next">Continue</button>
+    </form>
+    <section id="ignite-territory-revenue" hidden>
+      <h3 tabindex="-1">About how much does your business do in sales in a typical month?</h3>
+      <div class="ignite-intake-options">
+        <button type="button" data-ignite-revenue="under_20k">Under $20K</button>
+        <button type="button" data-ignite-revenue="20k_50k">$20K–$49K</button>
+        <button type="button" data-ignite-revenue="50k_100k">$50K–$99K</button>
+        <button type="button" data-ignite-revenue="100k_plus">$100K+</button>
+      </div>
+      <button type="button" data-ignite-intake-back="zip">← Back</button>
+    </section>
+    <form id="ignite-territory-contact" hidden>
+      <h3 tabindex="-1">Where can we reach you?</h3>
+      <label>Name<input name="name" autocomplete="name" required maxlength="160" placeholder="Full name"></label>
+      <label>Company name<input name="business_name" autocomplete="organization" required minlength="2" maxlength="150"></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      <label hidden>Leave blank<input name="other_field" tabindex="-1" autocomplete="off"></label>
+      <label class="ignite-intake-consent"><input name="consent" type="checkbox" required><span>I agree to be contacted by Ignite Co. by phone or email about my inquiry. This is not consent to automated marketing texts.</span></label>
+      <p id="ignite-territory-error" class="ignite-intake-error" role="alert" hidden></p>
+      <div class="ignite-intake-actions">
+        <button type="button" data-ignite-intake-back="revenue">← Back</button>
+        <button type="submit" class="ignite-intake-next">Save &amp; See Calendar</button>
+      </div>
+    </form>
+  </div>
+  <iframe class="ignite-booking-frame" title="Ignite appointment calendar" referrerpolicy="no-referrer" allow="clipboard-write" hidden></iframe>
 </dialog>
 <script>
   (function () {
@@ -3224,6 +3282,105 @@ fbq('track', 'PageView');
     const closeButton = dialog.querySelector("button");
     let trigger = null;
     let bookingConfirmed = false;
+    const intake = document.getElementById("ignite-territory-intake");
+    const panels = {
+      zip: document.getElementById("ignite-territory-zip"),
+      revenue: document.getElementById("ignite-territory-revenue"),
+      contact: document.getElementById("ignite-territory-contact")
+    };
+    const feedback = document.getElementById("ignite-territory-error");
+    const saveButton = panels.contact.querySelector('[type="submit"]');
+    const answers = { zip: "", revenue: "" };
+    let currentPanel = "zip";
+    let saving = false;
+    let saved = false;
+
+    function showPanel(step) {
+      currentPanel = step;
+      for (const key of Object.keys(panels)) panels[key].hidden = key !== step;
+      intake.scrollTop = 0;
+      panels[step].querySelector("h3").focus({ preventScroll: true });
+    }
+
+    function showCalendar() {
+      intake.hidden = true;
+      frame.hidden = false;
+      dialog.classList.add("calendar-ready");
+      if (!frame.hasAttribute("src")) {
+        trackBookingEvent("booking_calendar_view");
+        frame.src = calendarUrl(trigger);
+      }
+      frame.focus();
+    }
+
+    panels.zip.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const value = String(new FormData(panels.zip).get("zip") || "").trim();
+      if (!/^[0-9]{5}$/.test(value)) return;
+      answers.zip = value;
+      showPanel("revenue");
+    });
+    intake.querySelectorAll("[data-ignite-revenue]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (currentPanel !== "revenue") return;
+        answers.revenue = button.dataset.igniteRevenue;
+        showPanel("contact");
+      });
+    });
+    intake.querySelectorAll("[data-ignite-intake-back]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (!saving) showPanel(button.dataset.igniteIntakeBack);
+      });
+    });
+    panels.contact.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (saving || saved || !answers.zip || !answers.revenue) return;
+      const data = new FormData(panels.contact);
+      const query = new URLSearchParams(location.search);
+      feedback.hidden = true;
+      if (String(data.get("phone") || "").replace(/[^0-9]/g, "").replace(/^1(?=[0-9]{10}$)/, "").length !== 10) {
+        feedback.textContent = "Please enter a valid 10-digit US phone number.";
+        feedback.hidden = false;
+        panels.contact.querySelector('[name="phone"]').focus();
+        return;
+      }
+      saving = true;
+      saveButton.disabled = true;
+      closeButton.disabled = true;
+      saveButton.textContent = "Saving…";
+      try {
+        const result = await fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            funnel_version: "territory_booking_v1", project_type: "remodeling",
+            service_area: answers.zip, monthly_revenue: answers.revenue,
+            name: data.get("name"), business_name: data.get("business_name"),
+            email: data.get("email"), phone: data.get("phone"), consent: data.get("consent") === "on",
+            other_field: data.get("other_field"),
+            ...Object.fromEntries(["utm_source", "utm_medium", "utm_campaign", "fbclid"].map(key => [key, (query.get(key) || "").slice(0, key === "fbclid" ? 500 : 100)]))
+          }),
+          signal: AbortSignal.timeout(20000)
+        });
+        const receipt = await result.json().catch(function () { return null; });
+        if (!result.ok || !receipt?.submission_id) throw new Error(receipt?.error || "We couldn’t save your details. Please try again.");
+        saved = true;
+        panels.contact.reset();
+        showCalendar();
+      } catch (error) {
+        feedback.textContent = error.name === "TimeoutError" ? "This took too long. Please try again." :
+          error.name === "TypeError" ? "We couldn’t connect. Please try again." : error.message;
+        feedback.hidden = false;
+      } finally {
+        saving = false;
+        saveButton.disabled = false;
+        closeButton.disabled = false;
+        saveButton.textContent = "Save & See Calendar";
+      }
+    });
+    dialog.addEventListener("cancel", function (event) {
+      if (saving) event.preventDefault();
+    });
     const calendarOrigins = new Set([
       "https://api.leadconnectorhq.com",
       "https://widgets.leadconnectorhq.com",
@@ -3279,16 +3436,14 @@ fbq('track', 'PageView');
         event.preventDefault();
         trigger = link;
         document.documentElement.classList.add("ignite-calendar-open");
-        if (!frame.hasAttribute("src")) {
-          trackBookingEvent("booking_calendar_view");
-          frame.src = calendarUrl(link);
-        }
+        if (saved) showCalendar();
+        else showPanel(currentPanel);
       });
     });
 
     closeButton.addEventListener("click", function () { dialog.close(); });
     dialog.addEventListener("click", function (event) {
-      if (event.target !== dialog) return;
+      if (event.target !== dialog || saving) return;
       const bounds = dialog.getBoundingClientRect();
       if (event.clientX < bounds.left || event.clientX > bounds.right ||
           event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
