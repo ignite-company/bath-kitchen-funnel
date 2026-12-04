@@ -7,6 +7,10 @@
     {
       "source": "/headline-b",
       "destination": "/headline-b.html"
+    },
+    {
+      "source": "/remodel-estimates",
+      "destination": "/remodel-estimates.html"
     }
   ],
   "buildCommand": "node scripts/build-ignite-vsl.cjs",
