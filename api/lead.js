@@ -111,6 +111,12 @@ module.exports = async function handler(req,res) {
   if(isEdit && (!uuidRx.test(data.submission_id||'') || !uuidRx.test(data.edit_token||''))) return send(res,400,{error:'Invalid edit session'});
   const submissionId = isEdit ? data.submission_id : randomUUID();
   const editToken = isEdit ? data.edit_token : randomUUID();
+  const adId = value => typeof value==='string' && /^\d{5,30}$/.test(value) ? value : null;
+  const adAttribution = {
+    ad_id:adId(data.ad_id),
+    adset_id:adId(data.adset_id),
+    ad_placement:typeof data.ad_placement==='string' && /^[\w-]{1,100}$/.test(data.ad_placement) ? data.ad_placement : null
+  };
   const payload = {
     first_name:firstName,
     last_name:lastName||null,
@@ -132,7 +138,7 @@ module.exports = async function handler(req,res) {
     const endpoint = url.replace(/\/$/,'') + (isEdit ? '/rest/v1/rpc/update_remodel_funnel_application' : '/rest/v1/remodel_funnel_leads');
     const body = isEdit
       ? {p_id:submissionId,p_token:editToken,p_data:payload}
-      : {...payload,id:submissionId,edit_token:editToken};
+      : {...payload,...Object.fromEntries(Object.entries(adAttribution).filter(([,value])=>value)),id:submissionId,edit_token:editToken};
     const upstream = await fetch(endpoint,{
       method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(9000)
     });
@@ -183,6 +189,7 @@ module.exports = async function handler(req,res) {
         utm_source: payload.utm_source,
         utm_medium: payload.utm_medium,
         utm_campaign: payload.utm_campaign,
+        ...Object.fromEntries(Object.entries(adAttribution).filter(([,value])=>value)),
         // Facebook ad click ID used for downstream CRM conversion attribution.
         // Only attach to the consented GHL webhook, without modifying Supabase schema.
         fbclid: limited(data.fbclid,500)||null
