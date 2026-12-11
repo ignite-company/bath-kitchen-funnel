@@ -2,5 +2,6 @@
   "period": "December",
   "expiresAt": "2027-01-01T05:00:00Z",
   "remaining": 14,
-  "postalAvailability": {}
+  "postalAvailability": {},
+  "defaultPostalAvailability": 1
 }

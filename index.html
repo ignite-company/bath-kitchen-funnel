@@ -1171,7 +1171,7 @@ function updateTerritory(raw){
   if(sequence!==territoryRevision)return;
   const region=data[key];
   if(!region){showGeneralTerritory();return;}
-  const open=territorySettings.postalAvailability?.[key];
+  const open=territorySettings.postalAvailability?.[key] ?? territorySettings.defaultPostalAvailability;
   const result=!territoryCurrent()?'Check availability':
     territorySettings.remaining<1?'Join the waitlist':
     open===1?'1 remodeler spot open':
