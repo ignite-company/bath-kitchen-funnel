@@ -934,8 +934,10 @@ fbq('track', 'PageView');
 
 #ignite-availability{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;max-width:100%;min-height:28px;box-sizing:border-box;margin:10px auto 0;padding:4px 10px;border:1px solid rgba(248,113,113,.34);border-radius:999px;background:rgba(120,20,32,.16);color:#ffdddd;font-size:clamp(11px,2.9vw,13px);line-height:1.35;font-weight:650;text-align:center}
 #ignite-availability .availability-label{min-width:0;overflow-wrap:anywhere}
-#ignite-availability .availability-dot{width:6px;height:6px;flex:none;border-radius:50%;background:#ff7a83;box-shadow:0 0 7px #ff616d66}
-#ignite-availability[data-local] .availability-dot{background:#ffb5ba}
+#ignite-availability .availability-badge{display:inline-flex;align-items:center;gap:6px;flex:none;padding:2px 6px;border-radius:999px;background:#103829;color:#a2f3c7;font-size:9px;font-weight:750;letter-spacing:.025em;white-space:nowrap}
+#ignite-availability .availability-dot{width:6px;height:6px;flex:none;border-radius:50%;background:#6aeba4;animation:ignite-availability-pulse 2s ease-out infinite}
+@keyframes ignite-availability-pulse{0%{box-shadow:0 0 0 0 rgba(106,235,164,.55)}75%,100%{box-shadow:0 0 0 5px rgba(106,235,164,0)}}
+@media(prefers-reduced-motion:reduce){#ignite-availability .availability-dot{animation:none}}
 #ignite-availability + #quiz-overlay:not(.hidden){margin-top:clamp(13px,2.3vw,29px)!important}
 #zip-data-credit{color:inherit;font-size:inherit;text-decoration:underline}
 </style>
@@ -956,7 +958,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 </div></header>
 <section class="hero" aria-labelledby="hero-heading"><div class="container">
  <h1 id="hero-heading"><span class="ignite-headline-guarantee"><span class="ignite-headline-primary">Get 10 Qualified <span class="ignite-headline-gradient">Bathroom Estimates</span> in Your Calendar</span></span></h1>
-<div id="ignite-availability" role="status" aria-live="polite" aria-atomic="true"><span class="availability-dot" aria-hidden="true"></span><span class="availability-label">Check availability in your area</span></div>
+<div id="ignite-availability" role="status" aria-live="polite" aria-atomic="true"><span class="availability-badge" aria-hidden="true"><span class="availability-dot"></span>Live check</span><span class="availability-label">Check availability in your area</span></div>
 <div class="quiz-overlay" id="quiz-overlay" data-step="1" role="group" aria-label="Growth call questions"><section class="section qualification"><div class="container"><div class="quiz" id="quiz">
 <div class="quiz-body">
 <div id="question-view"><h3 id="question" class="q-title" tabindex="-1">How many bathroom remodels are you doing now?</h3><p id="question-desc" class="q-desc" hidden></p><p class="quiz-inline-label" id="quiz-inline-label">Choose One <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-5-5 5 5 5-5"/></svg></p><div id="options" class="options"></div><p class="error" id="quiz-error" role="alert"></p><div class="quiz-actions"><button class="linkbtn" type="button" id="prev" disabled>← Back</button><span class="quiz-auto-note">Select an answer to continue</span></div></div>
@@ -1162,14 +1164,45 @@ function showGeneralTerritory(){
  else if(remaining<1)showTerritory('Join the '+period+' remodeler waitlist',false);
  else showTerritory(remaining+' remodeler spot'+(remaining===1?'':'s')+' left for '+period,false);
 }
+
+const townGroups=['abc','defgh','ijklm','nopqr','s','tuvwxyz'];
+const townStateNames={"alabama":"AL","alaska":"AK","alberta":"AB","arizona":"AZ","arkansas":"AR","british columbia":"BC","california":"CA","colorado":"CO","connecticut":"CT","delaware":"DE","district of columbia":"DC","florida":"FL","georgia":"GA","hawaii":"HI","idaho":"ID","illinois":"IL","indiana":"IN","iowa":"IA","kansas":"KS","kentucky":"KY","louisiana":"LA","maine":"ME","manitoba":"MB","marshall islands":"MH","maryland":"MD","massachusetts":"MA","michigan":"MI","minnesota":"MN","mississippi":"MS","missouri":"MO","montana":"MT","nebraska":"NE","nevada":"NV","new brunswick":"NB","new hampshire":"NH","new jersey":"NJ","new mexico":"NM","new york":"NY","newfoundland and labrador":"NL","north carolina":"NC","north dakota":"ND","northwest territory":"NT","nova scotia":"NS","nunavut territory":"NU","ohio":"OH","oklahoma":"OK","ontario":"ON","oregon":"OR","pennsylvania":"PA","prince edward island":"PE","quebec":"QC","rhode island":"RI","saskatchewan":"SK","south carolina":"SC","south dakota":"SD","tennessee":"TN","texas":"TX","utah":"UT","vermont":"VT","virginia":"VA","washington":"WA","west virginia":"WV","wisconsin":"WI","wyoming":"WY","yukon":"YT"};
+const townStateAbbreviations=new Set(Object.values(townStateNames));
+function normalizeTown(value){
+ return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  .replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+}
+async function townRegion(raw){
+ const town=normalizeTown(raw.replace(/\b([A-Za-z])\.([A-Za-z])\.?(?=\s|,|$)/g,'$1$2')).replace(/\s+(?:(?:and )?(?:within|around|up to|about|radius of|upwards of)\s+)?\d+\s*(?:miles?|mi|kilometers?|kilometres?|km)\b.*$/,'').trim();
+ const shard=townGroups.findIndex(group=>/^[a-z]/.test(town)&&group.includes(town[0]));
+ if(shard===-1)return '';
+ const data=await territoryJson('town-'+shard);
+ const names=town.split(' ');
+ for(let n=Math.min(4,names.length-1);n>=1;n--){
+  const state=names.slice(-n).join(' ');
+  const abbr=townStateNames[state]??(townStateAbbreviations.has(state.toUpperCase())?state.toUpperCase():null);
+  if(!abbr)continue;
+  const place=data[names.slice(0,-n).join(' ')];
+  const matches=typeof place==='string'?[place]:place;
+  const found=matches?.find(label=>label.endsWith(', '+abbr));
+  if(found)return found;
+ }
+ const place=data[town];
+ return typeof place==='string'?place:Array.isArray(place)?place[0].split(', ').slice(0,-1).join(', '):'';
+}
+async function territoryRegion(raw,key){
+ if(key){
+  const data=await territoryJson(/^\d/.test(key)?key[0]:'ca');
+  return data[key]||'';
+ }
+ return /[a-z]/i.test(raw)?townRegion(raw):'';
+}
 function updateTerritory(raw){
  const sequence=++territoryRevision;
  const key=postalKey(raw);
- if(!key){showGeneralTerritory();territorySettingsReady.then(()=>{if(sequence===territoryRevision)showGeneralTerritory();});return;}
- const shard=/^\d/.test(key)?key[0]:'ca';
- Promise.all([territoryJson(shard),territorySettingsReady]).then(([data])=>{
+ if(!raw.trim()){showGeneralTerritory();territorySettingsReady.then(()=>{if(sequence===territoryRevision)showGeneralTerritory();});return;}
+ Promise.all([territoryRegion(raw,key),territorySettingsReady]).then(([region])=>{
   if(sequence!==territoryRevision)return;
-  const region=data[key];
   if(!region){showGeneralTerritory();return;}
   const open=territorySettings.postalAvailability?.[key] ?? territorySettings.defaultPostalAvailability;
   const result=!territoryCurrent()?'Check availability':
