@@ -931,6 +931,13 @@ fbq('track', 'PageView');
 .hero + #proof{padding-top:clamp(8px,1.5vw,16px)!important}
 .hero + #proof #ignite-proof-title{margin-top:0}
 .hero #quiz-overlay #quiz-error:empty{min-height:0;margin:0}
+
+#ignite-availability{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;max-width:100%;min-height:28px;box-sizing:border-box;margin:10px auto 0;padding:4px 10px;border:1px solid rgba(248,113,113,.34);border-radius:999px;background:rgba(120,20,32,.16);color:#ffdddd;font-size:clamp(11px,2.9vw,13px);line-height:1.35;font-weight:650;text-align:center}
+#ignite-availability .availability-label{min-width:0;overflow-wrap:anywhere}
+#ignite-availability .availability-dot{width:6px;height:6px;flex:none;border-radius:50%;background:#ff7a83;box-shadow:0 0 7px #ff616d66}
+#ignite-availability[data-local] .availability-dot{background:#ffb5ba}
+#ignite-availability + #quiz-overlay:not(.hidden){margin-top:clamp(13px,2.3vw,29px)!important}
+#zip-data-credit{color:inherit;font-size:inherit;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -949,6 +956,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 </div></header>
 <section class="hero" aria-labelledby="hero-heading"><div class="container">
  <h1 id="hero-heading"><span class="ignite-headline-guarantee"><span class="ignite-headline-primary">Get 10 Qualified <span class="ignite-headline-gradient">Bathroom Estimates</span> in Your Calendar</span></span></h1>
+<div id="ignite-availability" role="status" aria-live="polite" aria-atomic="true"><span class="availability-dot" aria-hidden="true"></span><span class="availability-label">Check availability in your area</span></div>
 <div class="quiz-overlay" id="quiz-overlay" data-step="1" role="group" aria-label="Growth call questions"><section class="section qualification"><div class="container"><div class="quiz" id="quiz">
 <div class="quiz-body">
 <div id="question-view"><h3 id="question" class="q-title" tabindex="-1">How many bathroom remodels are you doing now?</h3><p id="question-desc" class="q-desc" hidden></p><p class="quiz-inline-label" id="quiz-inline-label">Choose One <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-5-5 5 5 5-5"/></svg></p><div id="options" class="options"></div><p class="error" id="quiz-error" role="alert"></p><div class="quiz-actions"><button class="linkbtn" type="button" id="prev" disabled>← Back</button><span class="quiz-auto-note">Select an answer to continue</span></div></div>
@@ -1102,7 +1110,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 </div></div></section>
 <section class="ignite-finish"><div class="container"><div class="ignite-finish-eyebrow">GROW SMARTER WITH IGNITE</div><h2>Better Systems.<br><span class="ignite-red-flow">More Booked Jobs.</span></h2><p>You know how to deliver great work. Build a smarter way to win more customers and manage more jobs.</p><a class="ignite-white-cta" href="#top">Book My Free Review</a><div class="ignite-quiz-caption">APPLICATION SUBJECT TO QUALIFICATION AND WRITTEN GUARANTEE TERMS</div></div></section>
 </main>
-<footer><div class="container foot"><strong>© Ignite Company</strong><div class="footer-privacy">Information submitted here is saved securely to help us respond to your inquiry. The guarantee applies to booked estimates. We don’t promise closed jobs or revenue.</div></div></footer>
+<footer><div class="container foot"><strong>© Ignite Company</strong><div class="footer-privacy">Information submitted here is saved securely to help us respond to your inquiry. The guarantee applies to booked estimates. We don’t promise closed jobs or revenue. <a id="zip-data-credit" href="https://www.geonames.org/export/zip/" target="_blank" rel="noopener noreferrer">Postal data: GeoNames</a>.</div></div></footer>
 <script>
 (function(){
 'use strict';
@@ -1117,6 +1125,62 @@ const steps=[
 ];
 const state={};let step=0,submitting=false,isAdvancing=false;
 const $=id=>document.getElementById(id),question=$('question'),desc=$('question-desc'),options=$('options'),err=$('quiz-error');
+/* Territory display only. Do not gate the quiz or change its submitted answers. */
+const territoryBar=$('ignite-availability');
+const territoryLabel=territoryBar.querySelector('.availability-label');
+const territoryFiles=new Map();
+let territoryRevision=0;
+const territoryDefault={period:'December',expiresAt:'2027-01-01T05:00:00Z',remaining:14,postalAvailability:{}};
+let territorySettings=territoryDefault;
+function postalKey(raw){
+ const value=String(raw||'').toUpperCase();
+ const us=value.match(/(?:^|[^A-Z0-9])(\d{5})(?:-\d{4})?(?![A-Z0-9-])/);
+ if(us)return us[1];
+ const ca=value.match(/(?:^|[^A-Z0-9])([ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z])(?:[ -]?\d[ABCEGHJ-NPRSTV-Z]\d)?(?![A-Z0-9])/);
+ return ca?.[1]||'';
+}
+function territoryJson(name){
+ if(!territoryFiles.has(name)){
+  const data=fetch('/territory-data/'+name+'.json',{headers:{Accept:'application/json'}})
+   .then(response=>{if(!response.ok)throw Error('Territory lookup unavailable');return response.json();})
+   .catch(error=>{territoryFiles.delete(name);throw error;});
+  territoryFiles.set(name,data);
+ }
+ return territoryFiles.get(name);
+}
+const territorySettingsReady=territoryJson('availability').then(data=>{territorySettings=data;}).catch(()=>{});
+function territoryCurrent(){
+ return Date.now()<Date.parse(territorySettings.expiresAt) && Number.isInteger(territorySettings.remaining);
+}
+function showTerritory(label,local){
+ territoryBar.toggleAttribute('data-local',local);
+ territoryLabel.textContent=label;
+}
+function showGeneralTerritory(){
+ const {remaining,period}=territorySettings;
+ if(!territoryCurrent())showTerritory('Check availability in your area',false);
+ else if(remaining<1)showTerritory('Join the '+period+' remodeler waitlist',false);
+ else showTerritory(remaining+' remodeler spot'+(remaining===1?'':'s')+' left for '+period,false);
+}
+function updateTerritory(raw){
+ const sequence=++territoryRevision;
+ const key=postalKey(raw);
+ if(!key){showGeneralTerritory();territorySettingsReady.then(()=>{if(sequence===territoryRevision)showGeneralTerritory();});return;}
+ const shard=/^\d/.test(key)?key[0]:'ca';
+ Promise.all([territoryJson(shard),territorySettingsReady]).then(([data])=>{
+  if(sequence!==territoryRevision)return;
+  const region=data[key];
+  if(!region){showGeneralTerritory();return;}
+  const open=territorySettings.postalAvailability?.[key];
+  const result=!territoryCurrent()?'Check availability':
+    territorySettings.remaining<1?'Join the waitlist':
+    open===1?'1 remodeler spot open':
+    open===0?'Join the waitlist':'Check availability';
+  showTerritory(region+' · '+result,true);
+ }).catch(()=>{if(sequence===territoryRevision)showGeneralTerritory();});
+}
+updateTerritory('');
+
 /* Inline quiz options. */
 const remodelIcons={
  '0_1':'<path d="M3 12h18v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-4zm3 0V7a2 2 0 0 1 4 0M6 19v2m12-2v2"/>',
@@ -1240,13 +1304,27 @@ function draw(){
   input.placeholder='e.g. Haledon, NJ 07508, within 25 miles';input.maxLength=150;
   input.setAttribute('aria-labelledby','question');input.setAttribute('aria-describedby','quiz-error');
   input.required=true;input.value=state[q.key]||'';
-  input.addEventListener('input',()=>{state[q.key]=input.value;input.removeAttribute('aria-invalid');err.textContent='';});
+  let lookupTimer;
+  input.addEventListener('input',()=>{
+   state[q.key]=input.value;
+   input.removeAttribute('aria-invalid');
+   err.textContent='';
+   // Clear a previous region immediately. Give ZIP+4 or a radius time to be typed.
+   clearTimeout(lookupTimer);
+   if(territoryBar.hasAttribute('data-local'))showGeneralTerritory();
+   ++territoryRevision;
+   lookupTimer=setTimeout(()=>updateTerritory(input.value),180);
+  });
+  input.addEventListener('blur',()=>{clearTimeout(lookupTimer);updateTerritory(input.value);});
+  updateTerritory(input.value);
   const next=document.createElement('button');next.type='submit';next.className='cta';next.textContent='Continue';
   form.append(input,next);
   form.addEventListener('submit',event=>{
    event.preventDefault();
    const value=input.value.trim();
    if(value.length<2||value.length>150){err.textContent='Enter your city or ZIP and how far you travel.';input.setAttribute('aria-invalid','true');input.focus();return;}
+   clearTimeout(lookupTimer);
+   updateTerritory(value);
    advanceAnswer(q,value);
   });
   options.append(form);
