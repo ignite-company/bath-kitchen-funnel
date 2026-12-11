@@ -931,6 +931,8 @@ fbq('track', 'PageView');
 .hero + #proof{padding-top:clamp(8px,1.5vw,16px)!important}
 .hero + #proof #ignite-proof-title{margin-top:0}
 .hero #quiz-overlay #quiz-error:empty{min-height:0;margin:0}
+/* Keep the viewport steady as quiz and embedded booking panels change height. */
+html:has(#quiz-overlay) {overflow-anchor:none}
 
 #ignite-availability{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;max-width:100%;min-height:28px;box-sizing:border-box;margin:10px auto 0;padding:4px 10px;border:1px solid rgba(248,113,113,.34);border-radius:999px;background:rgba(120,20,32,.16);color:#ffdddd;font-size:clamp(11px,2.9vw,13px);line-height:1.35;font-weight:650;text-align:center}
 #ignite-availability .availability-label{min-width:0;overflow-wrap:anywhere}
@@ -1237,18 +1239,45 @@ function formatUSPhone(value){
  return /^\d{10}$/.test(digits)?'('+digits.slice(0,3)+') '+digits.slice(3,6)+'-'+digits.slice(6):String(value||'').trim();
 }
 
-/* Record the completed booking without sending visitors to another page. */
+/* Share only dimensions with the calendar. Never let the embed scroll the page. */
 const CALENDAR_MESSAGE_ORIGINS=new Set([
  'https://api.leadconnectorhq.com',
  'https://widgets.leadconnectorhq.com',
  'https://widgets.gohighlevel.com'
 ]);
+const calendarFrame=$('calendar');
+const calendarOrigin=new URL(calendarFrame.dataset.src).origin;
+const CALENDAR_SIZE_EVENTS=new Set([
+ 'init','resize','resizeParent','mutationObserver','interval','size','reset','resetPage',
+ 'orientationchange','imageLoad','imageLoadFailed','animationend','transitionend',
+ 'input','mouseup','mousedown','touchstart','touchend','touchcancel','readystatechange'
+]);
+function startCalendarSizing(){
+ if(!calendarFrame.getAttribute('src') || $('booking-reveal').classList.contains('hidden'))return;
+ // iframe-resizer v4 child handshake. Accept size messages only, never scroll commands.
+ calendarFrame.contentWindow?.postMessage('[iFrameSizer]calendar:0:false:false:32:false:true:0px:offset:null:null:1:false:child:scroll',calendarOrigin);
+}
+calendarFrame.addEventListener('load',startCalendarSizing);
 let bookingConfirmed=false;
 window.addEventListener('message',event=>{
- if(bookingConfirmed || !CALENDAR_MESSAGE_ORIGINS.has(event.origin))return;
- const calendar=$('calendar');
- if(event.source!==calendar.contentWindow || $('booking-reveal').classList.contains('hidden'))return;
+ if(!CALENDAR_MESSAGE_ORIGINS.has(event.origin) ||
+    event.source!==calendarFrame.contentWindow || $('booking-reveal').classList.contains('hidden'))return;
  let data=event.data;
+ if(event.origin===calendarOrigin && typeof data==='string'){
+  if(data==='[iFrameResizerChild]Ready'){startCalendarSizing();return;}
+  const size=/^\[iFrameSizer\]calendar:(\d{1,5}):(\d{1,5}):([A-Za-z]+)$/.exec(data);
+  if(size&&CALENDAR_SIZE_EVENTS.has(size[3])){
+   const height=Number(size[1]);
+   if(height>=180&&height<=3000){
+    const nextHeight=Math.max(430,height+2);
+    if(Math.abs(nextHeight-calendarFrame.getBoundingClientRect().height)>1)
+     calendarFrame.style.setProperty('height',nextHeight+'px','important');
+   }
+   return;
+  }
+ }
+ // Preserve the original booking confirmation and attribution handling.
+ if(bookingConfirmed)return;
  if(typeof data==='string'){
   try{data=JSON.parse(data);}catch{return;}
  }
@@ -1292,10 +1321,6 @@ function animateInlineStep(){
  view.classList.remove('quiz-step-in');
  void view.offsetWidth;
  view.classList.add('quiz-step-in');
-}
-function revealInlineQuiz(){
- const card=$('quiz-overlay');
- if(card.getBoundingClientRect().top<0)card.scrollIntoView({block:'start',behavior:'instant'});
 }
 function advanceAnswer(q,value,picked){
  if(isAdvancing)return;
@@ -1349,7 +1374,7 @@ function draw(){
   form.addEventListener('submit',event=>{
    event.preventDefault();
    const value=input.value.trim();
-   if(value.length<2||value.length>150){err.textContent='Enter your city or ZIP and how far you travel.';input.setAttribute('aria-invalid','true');input.focus();return;}
+   if(value.length<2||value.length>150){err.textContent='Enter your city or ZIP and how far you travel.';input.setAttribute('aria-invalid','true');input.focus({preventScroll:true});return;}
    updateTerritory(value);
    advanceAnswer(q,value);
   });
@@ -1372,7 +1397,7 @@ function draw(){
 }
 $('prev').addEventListener('click',()=>{if(isAdvancing)return;if(step>0){step--;draw();animateInlineStep();question.focus({preventScroll:true});}});
 $('contact-prev').addEventListener('click',()=>{step=steps.length-1;draw();animateInlineStep();question.focus({preventScroll:true});});
-$('contact-form').addEventListener('submit',async e=>{e.preventDefault();if(submitting)return;const form=e.currentTarget;const fe=$('form-error');fe.textContent='';if(step!==steps.length)return;phoneInput.setCustomValidity(normalizeUSPhone(phoneInput.value)?'':'Enter a valid 10-digit US phone number.');if(!form.reportValidity()){fe.textContent='Please complete the required contact details.';return;}if(!$('consent').checked){fe.textContent='Please confirm the contact consent.';return;}
+$('contact-form').addEventListener('submit',async e=>{e.preventDefault();if(submitting)return;const form=e.currentTarget;const fe=$('form-error');fe.textContent='';if(step!==steps.length)return;phoneInput.setCustomValidity(normalizeUSPhone(phoneInput.value)?'':'Enter a valid 10-digit US phone number.');if(!form.checkValidity()){const invalid=form.querySelector('input:invalid');fe.textContent=invalid?.validationMessage||'Please complete the required contact details.';invalid?.focus({preventScroll:true});return;}if(!$('consent').checked){fe.textContent='Please confirm the contact consent.';return;}
 if(step!==steps.length||!hasBathAnswers(state)){fe.textContent='Please complete all four questions.';return;}
 const data=new FormData(form),query=new URLSearchParams(window.location.search);
 const previousReceipt=readSubmission();
@@ -1388,8 +1413,7 @@ if(!receipt.ok||!receipt.submission_id||!receipt.edit_token)throw new Error('Una
 if(!previousReceipt && typeof window.fbq==='function')window.fbq('track','Lead');
 trackEvent('generate_lead',{lead_source:'service_business_growth_quiz'});
 showBookingStep();
-try{window.sessionStorage.setItem('igniteHomeServicesSubmission',JSON.stringify({submission_id:receipt.submission_id,edit_token:receipt.edit_token,funnel_version:'service_business_v3',answers:{...state},contact:contactRecord}));}catch{}
-revealInlineQuiz();}
+try{window.sessionStorage.setItem('igniteHomeServicesSubmission',JSON.stringify({submission_id:receipt.submission_id,edit_token:receipt.edit_token,funnel_version:'service_business_v3',answers:{...state},contact:contactRecord}));}catch{}}
 catch(ex){fe.textContent=ex.name==='AbortError'?'The request timed out. Please try again.':ex.message||'Unable to save. Please try again.'}finally{submitting=false;$('submit').disabled=false;$('submit').textContent='Save & See Calendar'}});
 
 function showBookingStep(){
@@ -1413,7 +1437,7 @@ function showBookingStep(){
 }
 function hasBathAnswers(answers){return !!answers&&steps.every(q=>q.type==='text'?typeof answers[q.key]==='string'&&answers[q.key].trim().length>=2&&answers[q.key].trim().length<=150:q.options.some(([value])=>value===answers[q.key]));}
 function readSubmission(){try{const r=JSON.parse(window.sessionStorage.getItem('igniteHomeServicesSubmission')||'null');if(r&&r.submission_id&&r.edit_token&&r.funnel_version==='service_business_v3'&&hasBathAnswers(r.answers))return r;}catch{}return null;}
-function returnToAnswers(){$('booking-reveal').classList.add('hidden');step=hasBathAnswers(state)?steps.length-1:0;draw();revealInlineQuiz();question.setAttribute('tabindex','-1');question.focus({preventScroll:true});}
+function returnToAnswers(){$('booking-reveal').classList.add('hidden');step=hasBathAnswers(state)?steps.length-1:0;draw();question.setAttribute('tabindex','-1');question.focus({preventScroll:true});}
 $('booking-back').addEventListener('click',returnToAnswers);
 const previous=readSubmission();
 if(previous&&previous.answers&&previous.contact){
