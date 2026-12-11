@@ -1188,7 +1188,7 @@ async function townRegion(raw){
   if(found)return found;
  }
  const place=data[town];
- return typeof place==='string'?place:Array.isArray(place)?place[0].split(', ').slice(0,-1).join(', '):'';
+ return typeof place==='string'?place:'';
 }
 async function territoryRegion(raw,key){
  if(key){
@@ -1337,26 +1337,19 @@ function draw(){
   input.placeholder='e.g. Haledon, NJ 07508, within 25 miles';input.maxLength=150;
   input.setAttribute('aria-labelledby','question');input.setAttribute('aria-describedby','quiz-error');
   input.required=true;input.value=state[q.key]||'';
-  let lookupTimer;
+  // Keep the general count visible until the location answer is submitted.
+  updateTerritory('');
   input.addEventListener('input',()=>{
    state[q.key]=input.value;
    input.removeAttribute('aria-invalid');
    err.textContent='';
-   // Clear a previous region immediately. Give ZIP+4 or a radius time to be typed.
-   clearTimeout(lookupTimer);
-   if(territoryBar.hasAttribute('data-local'))showGeneralTerritory();
-   ++territoryRevision;
-   lookupTimer=setTimeout(()=>updateTerritory(input.value),180);
   });
-  input.addEventListener('blur',()=>{clearTimeout(lookupTimer);updateTerritory(input.value);});
-  updateTerritory(input.value);
   const next=document.createElement('button');next.type='submit';next.className='cta';next.textContent='Continue';
   form.append(input,next);
   form.addEventListener('submit',event=>{
    event.preventDefault();
    const value=input.value.trim();
    if(value.length<2||value.length>150){err.textContent='Enter your city or ZIP and how far you travel.';input.setAttribute('aria-invalid','true');input.focus();return;}
-   clearTimeout(lookupTimer);
    updateTerritory(value);
    advanceAnswer(q,value);
   });
