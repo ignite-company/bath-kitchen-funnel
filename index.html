@@ -904,6 +904,7 @@ body.quiz-open{overflow:hidden!important}
 </style>
 <!-- Meta Pixel Code -->
 <script>
+if(new URLSearchParams(location.search).get('ignite_test')!=='1'){
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -915,6 +916,7 @@ s.parentNode.insertBefore(t,s)}(window, document,'script',
 fbq('init', '1090014440552347');
 fbq('init', '1822916335803108');
 fbq('track', 'PageView');
+}
 </script>
 <!-- End Meta Pixel Code -->
 <style>
@@ -1118,8 +1120,16 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 <script>
 (function(){
 'use strict';
+const landingParams=new URLSearchParams(location.search);
+const testMode=landingParams.get('ignite_test')==='1';
+function adIdentifier(value){return /^\d{5,30}$/.test(value||'')?value:'';}
+const adTracking={
+ ad_id:adIdentifier(landingParams.get('ad_id'))||adIdentifier(landingParams.get('utm_content')),
+ adset_id:adIdentifier(landingParams.get('adset_id'))||adIdentifier(landingParams.get('utm_term')),
+ ad_placement:/^[\w-]{1,100}$/.test(landingParams.get('placement')||'')?landingParams.get('placement'):''
+};
 function trackEvent(name,properties={}){
- if(typeof window.gtag==='function')window.gtag('event',name,properties);
+ if(!testMode&&typeof window.gtag==='function')window.gtag('event',name,properties);
 }
 const steps=[
  {key:'monthly_bathroom_remodels',title:'How many bathroom remodels are you doing now?',options:[['0_1','0–1'],['2_4','2–4'],['5_8','5–8'],['8_plus','8+']]},
@@ -1127,6 +1137,12 @@ const steps=[
  {key:'monthly_revenue',title:'About how much does your business do a month right now?',options:[['under_15k','Under $15k'],['15k_30k','$15k–$30k'],['30k_75k','$30k–$75k'],['75k_plus','$75k+']]},
  {key:'capacity',title:'If we put 10 qualified bathroom estimates on your calendar next month, could you handle the extra work?',options:[['yes','Yes, ready now'],['maybe','Maybe, need details'],['not_now','Not right now']]}
 ];
+if(testMode){
+ const banner=document.createElement('p');
+ banner.textContent='Test mode. Nothing is saved or counted as a lead.';
+ banner.style.cssText='margin:0;padding:8px;text-align:center;background:#fff1ce;color:#312001;font-weight:700';
+ document.body.prepend(banner);
+}
 const state={};let step=0,submitting=false,isAdvancing=false;
 const $=id=>document.getElementById(id),question=$('question'),desc=$('question-desc'),options=$('options'),err=$('quiz-error');
 /* Territory display only. Do not gate the quiz or change its submitted answers. */
@@ -1399,10 +1415,22 @@ $('prev').addEventListener('click',()=>{if(isAdvancing)return;if(step>0){step--;
 $('contact-prev').addEventListener('click',()=>{step=steps.length-1;draw();animateInlineStep();question.focus({preventScroll:true});});
 $('contact-form').addEventListener('submit',async e=>{e.preventDefault();if(submitting)return;const form=e.currentTarget;const fe=$('form-error');fe.textContent='';if(step!==steps.length)return;phoneInput.setCustomValidity(normalizeUSPhone(phoneInput.value)?'':'Enter a valid 10-digit US phone number.');if(!form.checkValidity()){const invalid=form.querySelector('input:invalid');fe.textContent=invalid?.validationMessage||'Please complete the required contact details.';invalid?.focus({preventScroll:true});return;}if(!$('consent').checked){fe.textContent='Please confirm the contact consent.';return;}
 if(step!==steps.length||!hasBathAnswers(state)){fe.textContent='Please complete all four questions.';return;}
-const data=new FormData(form),query=new URLSearchParams(window.location.search);
+if(testMode){
+ $('question-view').classList.add('hidden');
+ form.classList.add('hidden');
+ const booking=$('booking-reveal');
+ booking.classList.remove('hidden');
+ booking.querySelector('.booking-intro p').textContent='Test passed. No lead was saved or sent to Meta. The live calendar is disabled in test mode.';
+ booking.querySelector('.calendar-shell').hidden=true;
+ booking.querySelector('.calendar-link').hidden=true;
+ $('booking-heading').setAttribute('tabindex','-1');
+ $('booking-heading').focus({preventScroll:true});
+ return;
+}
+const data=new FormData(form),query=landingParams;
 const previousReceipt=readSubmission();
 const contactRecord={name:String(data.get('name')||'').trim(),phone:normalizeUSPhone(data.get('phone'))||String(data.get('phone')||'').trim(),email:String(data.get('email')||'').trim(),business_name:String(data.get('business_name')||'').trim()};
-const payload={...state,funnel_version:'service_business_v3',question_set:'bathroom_estimates',...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
+const payload={...state,...adTracking,funnel_version:'service_business_v3',question_set:'bathroom_estimates',...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
 submitting=true;$('submit').disabled=true;$('submit').textContent='Saving your application…';
 try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),16000);let response;try{response=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});}finally{clearTimeout(timeout);}
 if(!response.ok){let detail;try{detail=await response.json();}catch{}throw new Error(detail?.error || 'Could not save your application. Please try again.')}
@@ -1410,7 +1438,10 @@ const receipt=await response.json();
 if(!receipt.ok||!receipt.submission_id||!receipt.edit_token)throw new Error('Unable to confirm saved application.');
 // Both initialized Meta datasets receive the Lead event once for a new saved application.
 // Editing an existing submission must not inflate conversion counts.
-if(!previousReceipt && typeof window.fbq==='function')window.fbq('track','Lead');
+if(!previousReceipt && typeof window.fbq==='function'){
+ const dimensions=Object.fromEntries(Object.entries(adTracking).filter(([,value])=>value));
+ window.fbq('track','Lead',dimensions,{eventID:receipt.submission_id});
+}
 trackEvent('generate_lead',{lead_source:'service_business_growth_quiz'});
 showBookingStep();
 try{window.sessionStorage.setItem('igniteHomeServicesSubmission',JSON.stringify({submission_id:receipt.submission_id,edit_token:receipt.edit_token,funnel_version:'service_business_v3',answers:{...state},contact:contactRecord}));}catch{}}
@@ -1425,7 +1456,7 @@ function showBookingStep(){
  if(!calendar.getAttribute('src')){
   const url=new URL(calendar.dataset.src);
   const query=new URLSearchParams(window.location.search);
-  for(const key of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','fbclid','gclid','wbraid','gbraid','campaign_id','adset_id','ad_id']){
+  for(const key of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','fbclid','gclid','wbraid','gbraid','campaign_id','adset_id','ad_id','placement']){
    const value=query.get(key);
    if(value&&value.length<=500)url.searchParams.set(key,value);
   }
@@ -1436,7 +1467,7 @@ function showBookingStep(){
  $('booking-heading').focus({preventScroll:true});
 }
 function hasBathAnswers(answers){return !!answers&&steps.every(q=>q.type==='text'?typeof answers[q.key]==='string'&&answers[q.key].trim().length>=2&&answers[q.key].trim().length<=150:q.options.some(([value])=>value===answers[q.key]));}
-function readSubmission(){try{const r=JSON.parse(window.sessionStorage.getItem('igniteHomeServicesSubmission')||'null');if(r&&r.submission_id&&r.edit_token&&r.funnel_version==='service_business_v3'&&hasBathAnswers(r.answers))return r;}catch{}return null;}
+function readSubmission(){if(testMode)return null;try{const r=JSON.parse(window.sessionStorage.getItem('igniteHomeServicesSubmission')||'null');if(r&&r.submission_id&&r.edit_token&&r.funnel_version==='service_business_v3'&&hasBathAnswers(r.answers))return r;}catch{}return null;}
 function returnToAnswers(){$('booking-reveal').classList.add('hidden');step=hasBathAnswers(state)?steps.length-1:0;draw();question.setAttribute('tabindex','-1');question.focus({preventScroll:true});}
 $('booking-back').addEventListener('click',returnToAnswers);
 const previous=readSubmission();
