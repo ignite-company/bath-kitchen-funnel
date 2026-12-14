@@ -977,6 +977,13 @@ html:has(#quiz-overlay) {overflow-anchor:none}
 .hero #quiz-overlay #question-view #options .circle{display:none!important}
 .hero #quiz-overlay[data-step="1"] #question-view #options .opt-main>span{font-size:clamp(20px,5.3vw,27px)}
 @media(max-width:440px){.hero #quiz-overlay #question-view #options .opt{padding:10px!important}}
+/* Give the qualification and proof sections a little more breathing room. */
+#ignite-availability + #quiz-overlay:not(.hidden){margin-top:clamp(25px,3.4vw,41px)!important}
+.hero + #proof{padding-top:clamp(36px,5vw,60px)!important}
+@media(max-width:767px){
+ #ignite-availability + #quiz-overlay:not(.hidden){margin-top:35px!important}
+ .hero + #proof{padding-top:44px!important}
+}
 </style>
 </head>
 <body>
