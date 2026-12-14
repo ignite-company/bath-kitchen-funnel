@@ -1173,7 +1173,7 @@ const territoryBar=$('ignite-availability');
 const territoryLabel=territoryBar.querySelector('.availability-label');
 const territoryFiles=new Map();
 let territoryRevision=0;
-const territoryDefault={period:'December',expiresAt:'2027-01-01T05:00:00Z',remaining:14,postalAvailability:{}};
+const territoryDefault={period:'December',expiresAt:'2027-01-01T05:00:00Z',remaining:6,postalAvailability:{}};
 let territorySettings=territoryDefault;
 function postalKey(raw){
  const value=String(raw||'').toUpperCase();
