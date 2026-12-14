@@ -956,6 +956,16 @@ html:has(#quiz-overlay) {overflow-anchor:none}
   display:block;
   white-space:nowrap!important;
  }
+ /* Restore a comfortable vertical rhythm without changing desktop or quiz behavior. */
+ .ignite-topbar{padding-block:12px 12px!important}
+ .hero{padding-top:16px!important}
+ .hero h1#hero-heading{margin-top:6px!important}
+ #ignite-availability{margin-top:19px}
+ #ignite-availability + #quiz-overlay:not(.hidden){margin-top:25px!important}
+ .hero #quiz-overlay[data-step="1"] #question{margin-bottom:10px!important}
+ .hero #quiz-overlay[data-step="1"] .quiz-inline-label{margin-bottom:11px}
+ .hero #quiz-overlay[data-step="1"] #options{gap:10px!important}
+ .hero + #proof{padding-top:24px!important}
 }
 </style>
 </head>
