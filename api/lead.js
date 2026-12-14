@@ -58,7 +58,8 @@ module.exports = async function handler(req,res) {
   const isGeneralEstimateOffer = isCapacityFlow && data.question_set === 'home_service_estimates';
   const isEstimateOffer = isBathroomOffer || isGeneralEstimateOffer;
   const isBathroomReadiness = isBathroomOffer && data.readiness != null;
-  const isShortBathroomQuiz = isBathroomOffer && data.quiz_revision === 'challenge_v2';
+  const isNoZipBathroomQuiz = isBathroomOffer && data.quiz_revision === 'challenge_v3';
+  const isShortBathroomQuiz = isBathroomOffer && (data.quiz_revision === 'challenge_v2' || isNoZipBathroomQuiz);
   const isBathroomChallenge = isBathroomOffer && (isShortBathroomQuiz || data.quiz_revision === 'challenge_v1' || data.biggest_gap != null);
   const isBathroomProjectValue = isBathroomOffer && (data.average_project_value != null || data.quiz_revision === 'project_value_v1');
   const isConstructionApplication = data.readiness != null;
@@ -71,7 +72,8 @@ module.exports = async function handler(req,res) {
     if(isBathroomOffer && !isChoice(bathroomAnswers.remodels,data.monthly_bathroom_remodels)) return send(res,400,{error:'Please select how many bathroom remodels you do each month'});
     if(isBathroomChallenge) {
       if(!isChoice(bathroomAnswers.challenge,data.biggest_gap)) return send(res,400,{error:'Please select your biggest challenge'});
-      if(!isBathroomReadiness || !/^\d{5}$/.test(String(data.service_area||'').trim())) return send(res,400,{error:'Please enter your 5-digit ZIP code and start date'});
+      if(!isBathroomReadiness) return send(res,400,{error:'Please choose when you want to start getting more projects'});
+      if(!isNoZipBathroomQuiz && !/^\d{5}$/.test(String(data.service_area||'').trim())) return send(res,400,{error:'Please enter your 5-digit ZIP code'});
     } else if(isBathroomProjectValue) {
       if(!isChoice(bathroomAnswers.projectValue,data.average_project_value)) return send(res,400,{error:'Please select your average bathroom project value'});
       if(!isBathroomReadiness || !/^\d{5}$/.test(String(data.service_area||'').trim())) return send(res,400,{error:'Please enter your 5-digit ZIP code and start date'});
