@@ -944,6 +944,19 @@ html:has(#quiz-overlay) {overflow-anchor:none}
 @media(prefers-reduced-motion:reduce){#ignite-availability .availability-dot{animation:none}}
 #ignite-availability + #quiz-overlay:not(.hidden){margin-top:clamp(13px,2.3vw,29px)!important}
 #zip-data-credit{color:inherit;font-size:inherit;text-decoration:underline}
+/* Two-line mobile hero: keep both phrases intact at narrow viewport widths. */
+@media(max-width:767px){
+ .hero #hero-heading .ignite-headline-primary{
+  font-size:calc(7.5vw - 2px)!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+  text-wrap:nowrap!important;
+ }
+ .hero #hero-heading .ignite-headline-gradient{
+  display:block;
+  white-space:nowrap!important;
+ }
+}
 </style>
 </head>
 <body>
