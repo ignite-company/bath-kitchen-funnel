@@ -967,6 +967,14 @@ html:has(#quiz-overlay) {overflow-anchor:none}
  .hero #quiz-overlay[data-step="1"] #options{gap:10px!important}
  .hero + #proof{padding-top:24px!important}
 }
+/* Text-only answer cards: retain the two-column grid and tap targets. */
+.hero #quiz-overlay #options .opt{min-height:64px!important;padding:12px 14px!important;gap:8px!important;font-size:clamp(13px,3.5vw,16px)!important}
+.hero #quiz-overlay #options .opt-main{flex:1;justify-content:flex-start;gap:0}
+.hero #quiz-overlay[data-step="1"] #options{width:min(360px,100%)}
+.hero #quiz-overlay[data-step="1"] #options .opt{aspect-ratio:auto;min-height:76px!important;padding:14px 12px!important}
+.hero #quiz-overlay[data-step="1"] #options .opt-main{justify-content:center}
+.hero #quiz-overlay[data-step="1"] #options .opt-main>span{font-size:clamp(20px,5.3vw,27px);font-weight:800}
+@media(max-width:440px){.hero #quiz-overlay #options .opt{padding:10px!important}}
 </style>
 </head>
 <body>
@@ -994,7 +1002,6 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="(555) 555-5555"></div>
 <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com"></div>
 <div class="field"><label for="business">Company name</label><input id="business" name="business_name" autocomplete="organization" required maxlength="150" placeholder="Your company name"></div>
-<div class="field wide"><label for="service-zip">Service area ZIP code</label><input id="service-zip" name="service_area" type="text" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required placeholder="e.g. 07508" title="Enter your 5-digit ZIP code"></div>
 </div>
 <div class="honeypot" aria-hidden="true"><label for="other-field">Leave blank</label><input id="other-field" name="other_field" tabindex="-1" autocomplete="off"></div>
 <label class="consent"><input type="checkbox" id="consent" required><span>I agree to be contacted by Ignite Co. about my inquiry by phone or email. This is not consent to automated marketing texts. My information is used to review this application and arrange a call.</span></label>
@@ -1256,13 +1263,6 @@ function updateTerritory(raw){
 updateTerritory('');
 
 /* Inline quiz options. */
-const remodelIcons={
- '0_1':'<path d="M3 12h18v4a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-4zm3 0V7a2 2 0 0 1 4 0M6 19v2m12-2v2"/>',
- '2_4':'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M7 2v5m10-5v5M3 9h18m-13 6h2m4 0h2"/>',
- '5_8':'<path d="M4 20h16M6 16v-4m6 4V9m6 7V5"/>',
- '8_plus':'<path d="m4 17 6-6 4 4 6-8m-6 0h6v6"/>'
-};
-const optionEmoji={under_15k:'🌱','15k_30k':'📈','30k_75k':'💰','75k_plus':'🚀',yes:'🚀',maybe:'💬',not_now:'🗓️',ready_now:'⚡',within_30_days:'📅',one_to_three_months:'🗓️',just_exploring:'💬',not_enough_leads:'📉',lead_quality:'🎯',inconsistent_growth:'📅',relying_on_referrals:'🤝'};
 let quizStarted=false;
 
 function phoneDigits(value){
@@ -1343,8 +1343,6 @@ window.addEventListener('message',event=>{
  }
 });
 
-const zipInput=$('service-zip');
-zipInput.addEventListener('input',()=>{zipInput.value=zipInput.value.replace(/\D/g,'').slice(0,5);updateTerritory(zipInput.value.length===5?zipInput.value:'');});
 const phoneInput=$('phone');
 function tidyPhone(){
  phoneInput.value=formatUSPhone(phoneInput.value);
@@ -1427,9 +1425,7 @@ function draw(){
   const selected=state[q.key]===pair[0];
   b.setAttribute('aria-pressed',String(selected));
   const label=document.createElement('span');label.textContent=pair[1];
-  const emoji=document.createElement('span');emoji.className='opt-emoji';emoji.setAttribute('aria-hidden','true');if(step===0)emoji.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+remodelIcons[pair[0]]+'</svg>';
-  else emoji.textContent=optionEmoji[pair[0]]||'✨';
-  const main=document.createElement('span');main.className='opt-main';main.append(emoji,label);
+  const main=document.createElement('span');main.className='opt-main';main.append(label);
   const dot=document.createElement('span');dot.className='circle';dot.setAttribute('aria-hidden','true');dot.textContent='✓';
   b.append(main,dot);
   b.addEventListener('click',()=>advanceAnswer(q,pair[0],b));
@@ -1454,8 +1450,8 @@ if(testMode){
 }
 const data=new FormData(form),query=landingParams;
 const previousReceipt=readSubmission();
-const contactRecord={name:String(data.get('name')||'').trim(),phone:normalizeUSPhone(data.get('phone'))||String(data.get('phone')||'').trim(),email:String(data.get('email')||'').trim(),business_name:String(data.get('business_name')||'').trim(),service_area:String(data.get('service_area')||'').trim()};
-const payload={...state,...adTracking,funnel_version:'service_business_v3',question_set:'bathroom_estimates',quiz_revision:'challenge_v2',service_area:contactRecord.service_area,...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
+const contactRecord={name:String(data.get('name')||'').trim(),phone:normalizeUSPhone(data.get('phone'))||String(data.get('phone')||'').trim(),email:String(data.get('email')||'').trim(),business_name:String(data.get('business_name')||'').trim(),service_area:previousReceipt?.contact?.service_area||previousReceipt?.answers?.service_area||null};
+const payload={...state,...adTracking,funnel_version:'service_business_v3',question_set:'bathroom_estimates',quiz_revision:'challenge_v3',service_area:contactRecord.service_area,...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
 submitting=true;$('submit').disabled=true;$('submit').textContent='Saving your application…';
 try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),16000);let response;try{response=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});}finally{clearTimeout(timeout);}
 if(!response.ok){let detail;try{detail=await response.json();}catch{}throw new Error(detail?.error || 'Could not save your application. Please try again.')}
@@ -1501,8 +1497,7 @@ if(previous&&previous.answers&&previous.contact){
  if(['under_15k','15k_30k','30k_75k','75k_plus'].includes(previous.answers.monthly_revenue))state.monthly_revenue=previous.answers.monthly_revenue;
  const restoredName=previous.contact.name||[previous.contact.first_name,previous.contact.last_name].filter(Boolean).join(' ');
  if(restoredName) $('name').value=restoredName;
- for(const key of ['phone','email','business_name','service_area']){const value=previous.contact[key];if(typeof value==='string') $('contact-form').elements.namedItem(key).value=value;}
- updateTerritory(zipInput.value);
+ for(const key of ['phone','email','business_name']){const value=previous.contact[key];if(typeof value==='string') $('contact-form').elements.namedItem(key).value=value;}
  $('phone').value=formatUSPhone($('phone').value);
  $('consent').checked=true;
  showBookingStep();
