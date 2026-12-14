@@ -975,7 +975,8 @@ html:has(#quiz-overlay) {overflow-anchor:none}
 .hero #quiz-overlay #question-view #options .opt-main{flex:1;flex-direction:column;justify-content:center;align-items:center;gap:0;text-align:center}
 .hero #quiz-overlay #question-view #options .opt-main>span{font-weight:800;overflow-wrap:normal;text-wrap:balance}
 .hero #quiz-overlay #question-view #options .circle{display:none!important}
-.hero #quiz-overlay[data-step="1"] #question-view #options .opt-main>span{font-size:clamp(20px,5.3vw,27px)}
+.hero #quiz-overlay[data-step="1"] #question-view #options .opt-main>span{font-size:clamp(14px,3.8vw,18px)}
+.hero #quiz-overlay[data-step="1"] #question-view #options .opt:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc((100% - 10px)/2)}
 @media(max-width:440px){.hero #quiz-overlay #question-view #options .opt{padding:10px!important}}
 /* Give the qualification and proof sections a little more breathing room. */
 #ignite-availability + #quiz-overlay:not(.hidden){margin-top:clamp(45px,5vw,65px)!important}
@@ -1004,12 +1005,12 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
  <div class="ignite-top-proof"><span>★★★★★</span> $1M in Project Revenue</div>
 </div></header>
 <section class="hero" aria-labelledby="hero-heading"><div class="container">
- <p class="ignite-audience-banner">For Remodeling Companies Generating $20K+/Month</p>
- <h1 id="hero-heading"><span class="ignite-headline-guarantee"><span class="ignite-headline-primary">Keep Your Calendar Full of <span class="ignite-headline-gradient">Quality Bathroom Projects</span></span></span></h1>
+ <p class="ignite-audience-banner">For Home Improvement Companies Generating $20K+/Month</p>
+ <h1 id="hero-heading"><span class="ignite-headline-guarantee"><span class="ignite-headline-primary">Keep Your Calendar Full of <span class="ignite-headline-gradient">High-Ticket Projects</span></span></span></h1>
 <div id="ignite-availability" role="status" aria-live="polite" aria-atomic="true"><span class="availability-badge" aria-hidden="true"><span class="availability-dot"></span>Live check</span><span class="availability-label">Check availability in your area</span></div>
 <div class="quiz-overlay" id="quiz-overlay" data-step="1" role="group" aria-label="Growth call questions"><section class="section qualification"><div class="container"><div class="quiz" id="quiz">
 <div class="quiz-body">
-<div id="question-view"><h3 id="question" class="q-title" tabindex="-1">How many bathroom remodels are you doing now?</h3><p id="question-desc" class="q-desc" hidden></p><p class="quiz-inline-label" id="quiz-inline-label">Choose One <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-5-5 5 5 5-5"/></svg></p><div id="options" class="options"></div><p class="error" id="quiz-error" role="alert"></p><div class="quiz-actions"><button class="linkbtn" type="button" id="prev" disabled>← Back</button><span class="quiz-auto-note">Select an answer to continue</span></div></div>
+<div id="question-view"><h3 id="question" class="q-title" tabindex="-1">What type of projects do you specialize in?</h3><p id="question-desc" class="q-desc" hidden></p><p class="quiz-inline-label" id="quiz-inline-label">Choose One <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-5-5 5 5 5-5"/></svg></p><div id="options" class="options"></div><p class="error" id="quiz-error" role="alert"></p><div class="quiz-actions"><button class="linkbtn" type="button" id="prev" disabled>← Back</button><span class="quiz-auto-note">Select an answer to continue</span></div></div>
 <form id="contact-form" class="hidden" novalidate><h3 class="q-title" id="contact-heading" tabindex="-1">Where can we reach you?</h3><p class="q-desc">Share your contact details, then choose a time for your growth call.</p><div class="formgrid">
 <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required maxlength="160" placeholder="Full name"></div>
 <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="(555) 555-5555"></div>
@@ -1176,9 +1177,9 @@ function trackEvent(name,properties={}){
  if(!testMode&&typeof window.gtag==='function')window.gtag('event',name,properties);
 }
 const steps=[
- {key:'monthly_bathroom_remodels',title:'How many bathroom remodels are you doing now?',options:[['0_1','0–1'],['2_4','2–4'],['5_8','5–8'],['8_plus','8+']]},
- {key:'biggest_gap',title:"What's your biggest challenge with getting more bathroom projects?",options:[['not_enough_leads','Not enough leads'],['lead_quality','Poor-quality leads'],['inconsistent_growth','Inconsistent workflow'],['relying_on_referrals','Relying too much on referrals']]},
- {key:'readiness',title:'How soon are you looking to start getting more bathroom projects?',options:[['ready_now','Immediately'],['within_30_days','Within 30 days'],['one_to_three_months','Within 60–90 days'],['just_exploring','Just exploring options']]}
+ {key:'project_type',title:'What type of projects do you specialize in?',options:[['interior_remodeling','Interior Remodeling'],['outdoor_services','Decks & Patios'],['flooring_coatings','Epoxy & Concrete'],['mechanical_trades','HVAC / Electrical'],['other_service','Other']]},
+ {key:'biggest_gap',title:"What's your biggest challenge with getting more projects?",options:[['not_enough_leads','Not enough leads'],['lead_quality','Poor-quality leads'],['inconsistent_growth','Inconsistent workflow'],['relying_on_referrals','Relying too much on referrals']]},
+ {key:'readiness',title:'How soon are you looking to start getting more projects?',options:[['ready_now','Immediately'],['within_30_days','Within 30 days'],['one_to_three_months','Within 60–90 days'],['just_exploring','Just exploring options']]}
 ];
 if(testMode){
  const banner=document.createElement('p');
@@ -1464,7 +1465,7 @@ if(testMode){
 const data=new FormData(form),query=landingParams;
 const previousReceipt=readSubmission();
 const contactRecord={name:String(data.get('name')||'').trim(),phone:normalizeUSPhone(data.get('phone'))||String(data.get('phone')||'').trim(),email:String(data.get('email')||'').trim(),business_name:String(data.get('business_name')||'').trim(),service_area:previousReceipt?.contact?.service_area||previousReceipt?.answers?.service_area||null};
-const payload={...state,...adTracking,funnel_version:'service_business_v3',question_set:'bathroom_estimates',quiz_revision:'challenge_v3',service_area:contactRecord.service_area,...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
+const payload={...state,...adTracking,funnel_version:'service_business_v3',question_set:'high_ticket_estimates',quiz_revision:'high_ticket_v1',service_area:contactRecord.service_area,...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
 submitting=true;$('submit').disabled=true;$('submit').textContent='Saving your application…';
 try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),16000);let response;try{response=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});}finally{clearTimeout(timeout);}
 if(!response.ok){let detail;try{detail=await response.json();}catch{}throw new Error(detail?.error || 'Could not save your application. Please try again.')}
