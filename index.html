@@ -1158,7 +1158,7 @@ const steps=[
  {key:'monthly_bathroom_remodels',title:'How many bathroom remodels are you doing now?',options:[['0_1','0–1'],['2_4','2–4'],['5_8','5–8'],['8_plus','8+']]},
  {key:'service_area',title:'Where are you based, and how far do you travel for jobs?',type:'text'},
  {key:'monthly_revenue',title:'About how much does your business do a month right now?',options:[['under_15k','Under $15k'],['15k_30k','$15k–$30k'],['30k_75k','$30k–$75k'],['75k_plus','$75k+']]},
- {key:'capacity',title:'If we put 10 qualified bathroom estimates on your calendar next month, could you handle the extra work?',options:[['yes','Yes, ready now'],['maybe','Maybe, need details'],['not_now','Not right now']]}
+ {key:'readiness',title:'How soon are you looking to start getting more bathroom projects?',options:[['ready_now','Immediately'],['within_30_days','Within 30 days'],['one_to_three_months','Within 60–90 days'],['just_exploring','Just exploring options']]}
 ];
 if(testMode){
  const banner=document.createElement('p');
@@ -1262,7 +1262,7 @@ const remodelIcons={
  '5_8':'<path d="M4 20h16M6 16v-4m6 4V9m6 7V5"/>',
  '8_plus':'<path d="m4 17 6-6 4 4 6-8m-6 0h6v6"/>'
 };
-const optionEmoji={under_15k:'🌱','15k_30k':'📈','30k_75k':'💰','75k_plus':'🚀',yes:'🚀',maybe:'💬',not_now:'🗓️'};
+const optionEmoji={under_15k:'🌱','15k_30k':'📈','30k_75k':'💰','75k_plus':'🚀',yes:'🚀',maybe:'💬',not_now:'🗓️',ready_now:'⚡',within_30_days:'📅',one_to_three_months:'🗓️',just_exploring:'💬'};
 let quizStarted=false;
 
 function phoneDigits(value){
