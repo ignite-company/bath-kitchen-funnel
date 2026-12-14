@@ -58,7 +58,8 @@ module.exports = async function handler(req,res) {
   const isGeneralEstimateOffer = isCapacityFlow && data.question_set === 'home_service_estimates';
   const isEstimateOffer = isBathroomOffer || isGeneralEstimateOffer;
   const isBathroomReadiness = isBathroomOffer && data.readiness != null;
-  const isBathroomChallenge = isBathroomOffer && (data.quiz_revision === 'challenge_v1' || data.biggest_gap != null);
+  const isShortBathroomQuiz = isBathroomOffer && data.quiz_revision === 'challenge_v2';
+  const isBathroomChallenge = isBathroomOffer && (isShortBathroomQuiz || data.quiz_revision === 'challenge_v1' || data.biggest_gap != null);
   const isBathroomProjectValue = isBathroomOffer && (data.average_project_value != null || data.quiz_revision === 'project_value_v1');
   const isConstructionApplication = data.readiness != null;
   if(isTerritoryFlow) {
@@ -75,7 +76,7 @@ module.exports = async function handler(req,res) {
       if(!isChoice(bathroomAnswers.projectValue,data.average_project_value)) return send(res,400,{error:'Please select your average bathroom project value'});
       if(!isBathroomReadiness || !/^\d{5}$/.test(String(data.service_area||'').trim())) return send(res,400,{error:'Please enter your 5-digit ZIP code and start date'});
     } else if(!validText(data.service_area,150,2)) return send(res,400,{error:'Please enter your city or ZIP and how far you travel'});
-    if(!isChoice(bathroomAnswers.revenue,data.monthly_revenue)) return send(res,400,{error:'Please select your monthly business revenue'});
+    if((!isShortBathroomQuiz || data.monthly_revenue != null) && !isChoice(bathroomAnswers.revenue,data.monthly_revenue)) return send(res,400,{error:'Please select your monthly business revenue'});
     if(isBathroomReadiness) {
       if(!isChoice(bathroomAnswers.readiness,data.readiness) || data.capacity != null) return send(res,400,{error:'Please choose when you want to start getting more projects'});
     } else if(!isChoice(bathroomAnswers.capacity,data.capacity)) return send(res,400,{error:'Please choose whether you can handle more work'});
@@ -183,7 +184,7 @@ module.exports = async function handler(req,res) {
         website: payload.website,
         project_type: payload.project_type,
         monthly_revenue: payload.monthly_revenue,
-        monthly_revenue_text: isEstimateOffer?bathroomAnswers.revenue[data.monthly_revenue]:({under_20k:'Under $20,000', '20k_50k':'$20,000–$49,999','50k_100k':'$50,000–$99,999', '100k_plus':'$100,000+', '5k_10k':'$5,000–$10,000', '10k_30k':'$10,000–$30,000', '30k_60k':'$30,000–$60,000', '60k_100k':'$60,000–$100,000'}[payload.monthly_revenue] || payload.monthly_revenue),
+        monthly_revenue_text: isEstimateOffer?(bathroomAnswers.revenue[data.monthly_revenue]??null):({under_20k:'Under $20,000', '20k_50k':'$20,000–$49,999','50k_100k':'$50,000–$99,999', '100k_plus':'$100,000+', '5k_10k':'$5,000–$10,000', '10k_30k':'$10,000–$30,000', '30k_60k':'$30,000–$60,000', '60k_100k':'$60,000–$100,000'}[payload.monthly_revenue] || payload.monthly_revenue),
         monthly_inquiries: payload.monthly_inquiries,
         readiness: payload.readiness,
         readiness_text: isBathroomReadiness?bathroomAnswers.readiness[data.readiness]:({ready_now:'Yes, ready to implement',need_details:'Open to learning more',not_ready:'Not ready right now'}[payload.readiness] || null),
