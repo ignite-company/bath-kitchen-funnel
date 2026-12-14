@@ -17,7 +17,8 @@ const bathroomAnswers = {
   remodels: {'0_1':'0–1','2_4':'2–4','5_8':'5–8','8_plus':'8+'},
   revenue: {under_15k:'Under $15k','15k_30k':'$15k–$30k','30k_75k':'$30k–$75k','75k_plus':'$75k+'},
   capacity: {yes:'Yes, ready now',maybe:'Maybe, need details',not_now:'Not right now'},
-  capacityStorage: {yes:'yes',maybe:'limited',not_now:'booked_out'}
+  capacityStorage: {yes:'yes',maybe:'limited',not_now:'booked_out'},
+  readiness: {ready_now:'Immediately',within_30_days:'Within 30 days',one_to_three_months:'Within 60–90 days',just_exploring:'Just exploring options'}
 };
 const isChoice = (choices,value) => typeof value==='string' && Object.hasOwn(choices,value);
 
@@ -54,6 +55,7 @@ module.exports = async function handler(req,res) {
   const isBathroomOffer = isCapacityFlow && data.question_set === 'bathroom_estimates';
   const isGeneralEstimateOffer = isCapacityFlow && data.question_set === 'home_service_estimates';
   const isEstimateOffer = isBathroomOffer || isGeneralEstimateOffer;
+  const isBathroomReadiness = isBathroomOffer && data.readiness != null;
   const isConstructionApplication = data.readiness != null;
   if(isTerritoryFlow) {
     if(typeof data.service_area !== 'string' || !/^[0-9]{5}$/.test(data.service_area.trim())) return send(res,400,{error:'Please enter a 5-digit ZIP code'});
@@ -64,7 +66,9 @@ module.exports = async function handler(req,res) {
     if(isBathroomOffer && !isChoice(bathroomAnswers.remodels,data.monthly_bathroom_remodels)) return send(res,400,{error:'Please select how many bathroom remodels you do each month'});
     if(!validText(data.service_area,150,2)) return send(res,400,{error:'Please enter your city or ZIP and how far you travel'});
     if(!isChoice(bathroomAnswers.revenue,data.monthly_revenue)) return send(res,400,{error:'Please select your monthly business revenue'});
-    if(!isChoice(bathroomAnswers.capacity,data.capacity)) return send(res,400,{error:'Please choose whether you can handle more work'});
+    if(isBathroomReadiness) {
+      if(!isChoice(bathroomAnswers.readiness,data.readiness) || data.capacity != null) return send(res,400,{error:'Please choose when you want to start getting more projects'});
+    } else if(!isChoice(bathroomAnswers.capacity,data.capacity)) return send(res,400,{error:'Please choose whether you can handle more work'});
   } else if(isConstructionApplication) {
     if(!allowed.readiness.includes(data.readiness)) return send(res,400,{error:'Please confirm when you are ready to get started'});
     if(!allowed.project_type.includes(data.project_type)) return send(res,400,{error:'Please select your business service'});
@@ -125,8 +129,8 @@ module.exports = async function handler(req,res) {
     phone:normalizedPhone,
     service_area:serviceArea||null,
     website:data.website?limited(data.website,250):null,
-    project_type:isBathroomOffer?'bathrooms':(data.project_type??'junk_removal'),monthly_revenue:data.monthly_revenue??null,monthly_inquiries:isEstimateOffer?null:(data.monthly_inquiries??null),readiness:isEstimateOffer?null:(data.readiness??null),
-    biggest_gap:isCapacityFlow?null:(gaps[0]??null),biggest_gaps:isCapacityFlow?[]:gaps,capacity:isEstimateOffer?bathroomAnswers.capacityStorage[data.capacity]:(data.capacity??null),consent:true,source:'home_services_funnel',
+    project_type:isBathroomOffer?'bathrooms':(data.project_type??'junk_removal'),monthly_revenue:data.monthly_revenue??null,monthly_inquiries:isEstimateOffer?null:(data.monthly_inquiries??null),readiness:isBathroomReadiness?data.readiness:(isEstimateOffer?null:(data.readiness??null)),
+    biggest_gap:isCapacityFlow?null:(gaps[0]??null),biggest_gaps:isCapacityFlow?[]:gaps,capacity:isBathroomReadiness?null:(isEstimateOffer?bathroomAnswers.capacityStorage[data.capacity]:(data.capacity??null)),consent:true,source:'home_services_funnel',
     ...(isBathroomOffer?{monthly_bathroom_remodels:data.monthly_bathroom_remodels}:{}),
     utm_source:limited(data.utm_source,100)||null,
     utm_medium:limited(data.utm_medium,100)||null,
@@ -171,7 +175,7 @@ module.exports = async function handler(req,res) {
         monthly_revenue_text: isEstimateOffer?bathroomAnswers.revenue[data.monthly_revenue]:({under_20k:'Under $20,000', '20k_50k':'$20,000–$49,999','50k_100k':'$50,000–$99,999', '100k_plus':'$100,000+', '5k_10k':'$5,000–$10,000', '10k_30k':'$10,000–$30,000', '30k_60k':'$30,000–$60,000', '60k_100k':'$60,000–$100,000'}[payload.monthly_revenue] || payload.monthly_revenue),
         monthly_inquiries: payload.monthly_inquiries,
         readiness: payload.readiness,
-        readiness_text: {ready_now:'Yes, ready to implement',need_details:'Open to learning more',not_ready:'Not ready right now'}[payload.readiness] || null,
+        readiness_text: isBathroomReadiness?bathroomAnswers.readiness[data.readiness]:({ready_now:'Yes, ready to implement',need_details:'Open to learning more',not_ready:'Not ready right now'}[payload.readiness] || null),
         construction_type_text: {kitchens:'Kitchen Remodeling',bathrooms:'Bathroom Remodeling',both:'Kitchens & Bathrooms',remodeling:'Construction / Remodeling',roofing:'Roofing',roofing_siding:'Roofing / Siding',masonry_hardscaping:'Masonry / Hardscaping',interior_remodeling:'Interior Remodeling',hvac:'HVAC',landscaping:'Landscaping',epoxy_coatings:'Epoxy / Concrete Coatings',flooring:'Flooring',plumbing:'Plumbing',electrical:'Electrical',tree_service:'Tree Services',junk_removal:'Junk Removal',cleaning:'Cleaning',restoration:'Restoration',painting:'Painting',pressure_washing:'Pressure Washing',pest_control:'Pest Control',garage_doors:'Garage Doors',auto_detailing:'Auto Detailing',other_home_service:'Other Home Service',other_service:'Other Service Business',construction_roofing:'Construction / Remodeling / Roofing',mechanical_trades:'HVAC / Plumbing / Electrical',outdoor_services:'Landscaping / Tree / Outdoor Services',flooring_coatings:'Flooring / Epoxy / Concrete',junk_cleaning:'Junk Removal / Cleaning'}[payload.project_type] || null,
         remodeling_type_text: {kitchens:'Kitchen Remodeling',bathrooms:'Bathroom Remodeling',both:'Kitchens & Bathrooms'}[payload.project_type] || null,
         service_type_text: {kitchens:'Kitchen Remodeling',bathrooms:'Bathroom Remodeling',both:'Kitchens & Bathrooms',remodeling:'Construction / Remodeling',roofing:'Roofing',roofing_siding:'Roofing / Siding',masonry_hardscaping:'Masonry / Hardscaping',interior_remodeling:'Interior Remodeling',hvac:'HVAC',landscaping:'Landscaping',epoxy_coatings:'Epoxy / Concrete Coatings',flooring:'Flooring',plumbing:'Plumbing',electrical:'Electrical',tree_service:'Tree Services',junk_removal:'Junk Removal',cleaning:'Cleaning',restoration:'Restoration',painting:'Painting',pressure_washing:'Pressure Washing',pest_control:'Pest Control',garage_doors:'Garage Doors',auto_detailing:'Auto Detailing',other_home_service:'Other Home Service',other_service:'Other Service Business',construction_roofing:'Construction / Remodeling / Roofing',mechanical_trades:'HVAC / Plumbing / Electrical',outdoor_services:'Landscaping / Tree / Outdoor Services',flooring_coatings:'Flooring / Epoxy / Concrete',junk_cleaning:'Junk Removal / Cleaning'}[payload.project_type] || payload.project_type,
@@ -180,7 +184,7 @@ module.exports = async function handler(req,res) {
         biggest_gaps_text: payload.biggest_gaps.join(', '),
         biggest_gap_display: {not_enough_leads:'Not enough homeowner inquiries',lead_quality:'Too many price shoppers',low_conversion:'Consultations not becoming jobs',poor_follow_up:'Estimates and leads go cold',inconsistent_growth:'Unpredictable project pipeline'}[payload.biggest_gap] || payload.biggest_gap,
         capacity: payload.capacity,
-        capacity_text: isEstimateOffer?bathroomAnswers.capacity[data.capacity]:({yes:'Has room for more jobs',limited:'Limited availability',booked_out:'Fully booked',unsure:'Not sure','0':'0 additional projects','1_2':'1–2 additional projects','3_5':'3–5 additional projects','6_10':'6–10 additional projects', '10_plus':'10+ additional projects'}[payload.capacity] || payload.capacity),
+        capacity_text: isBathroomReadiness?null:isEstimateOffer?bathroomAnswers.capacity[data.capacity]:({yes:'Has room for more jobs',limited:'Limited availability',booked_out:'Fully booked',unsure:'Not sure','0':'0 additional projects','1_2':'1–2 additional projects','3_5':'3–5 additional projects','6_10':'6–10 additional projects', '10_plus':'10+ additional projects'}[payload.capacity] || payload.capacity),
         ...(isBathroomOffer?{monthly_bathroom_remodels:payload.monthly_bathroom_remodels,monthly_bathroom_remodels_text:bathroomAnswers.remodels[payload.monthly_bathroom_remodels]}:{}),
         consent: true,
         ...(isTerritoryFlow ? {service_zip: payload.service_area, qualification_status: payload.monthly_revenue === 'under_20k' ? 'under_20k_review' : '20k_plus'} : {}),
