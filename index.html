@@ -992,6 +992,13 @@ html:has(#quiz-overlay) {overflow-anchor:none}
 .hero .ignite-hero-subheadline{max-width:760px;margin:12px auto 0;color:#d0d0d7;font-size:clamp(15px,2.1vw,21px);font-weight:500;line-height:1.45;text-align:center;text-wrap:balance}
 @media(max-width:767px){.hero .ignite-hero-subheadline{max-width:460px;margin-top:10px;font-size:clamp(13px,3.5vw,16px);line-height:1.4}}
 </style>
+<style>
+#quiz-overlay #investment-thank-you{text-align:center;max-width:560px!important;margin-inline:auto;padding:clamp(20px,5vw,42px) 12px}
+#quiz-overlay #investment-thank-you .investment-thank-you-icon{display:flex;justify-content:center;color:#ff5868;margin:0 auto 18px}
+#quiz-overlay #investment-thank-you .booking-intro p{max-width:480px;margin:12px auto;color:#d0d0d7;line-height:1.55}
+#quiz-overlay #investment-thank-you .q-title{line-height:1.15;text-wrap:balance}
+#quiz-overlay[data-step="4"] #question-view #options .opt{min-height:88px!important}
+</style>
 </head>
 <body>
 <!-- Meta Pixel noscript fallback -->
@@ -1015,7 +1022,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 <div class="quiz-overlay" id="quiz-overlay" data-step="1" role="group" aria-label="Growth call questions"><section class="section qualification"><div class="container"><div class="quiz" id="quiz">
 <div class="quiz-body">
 <div id="question-view"><h3 id="question" class="q-title" tabindex="-1">What type of projects do you specialize in?</h3><p id="question-desc" class="q-desc" hidden></p><p class="quiz-inline-label" id="quiz-inline-label">Choose One <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-5-5 5 5 5-5"/></svg></p><div id="options" class="options"></div><p class="error" id="quiz-error" role="alert"></p><div class="quiz-actions"><button class="linkbtn" type="button" id="prev" disabled>← Back</button><span class="quiz-auto-note">Select an answer to continue</span></div></div>
-<form id="contact-form" class="hidden" novalidate><h3 class="q-title" id="contact-heading" tabindex="-1">Where can we reach you?</h3><p class="q-desc">Share your contact details, then choose a time for your growth call.</p><div class="formgrid">
+<form id="contact-form" class="hidden" novalidate><h3 class="q-title" id="contact-heading" tabindex="-1">Where can we reach you?</h3><p class="q-desc" id="contact-desc">Share your contact details, then choose a time for your growth call.</p><div class="formgrid">
 <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required maxlength="160" placeholder="Full name"></div>
 <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="(555) 555-5555"></div>
 <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com"></div>
@@ -1031,8 +1038,13 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 <p>Your details are saved, but <strong>your call isn't booked yet.</strong> Choose a time below and confirm your appointment to finish.</p>
 </div>
 <div class="calendar-shell"><iframe id="calendar" title="Choose and confirm your Ignite Co. systems review appointment" loading="eager" data-src="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50"></iframe></div>
-<a class="calendar-link" target="_blank" rel="noopener noreferrer" href="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50">Calendar not loading? Book directly ↗</a>
+<a class="calendar-link" target="_blank" rel="noopener noreferrer">Calendar not loading? Book directly ↗</a>
 <button class="booking-back" id="booking-back" type="button">← Edit your answers</button>
+</div>
+<div id="investment-thank-you" class="booking-stage hidden" aria-labelledby="investment-thank-you-heading">
+ <div class="investment-thank-you-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" fill="none"><circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="2"/><path d="m14 24 7 7 13-14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+ <div class="booking-intro"><h3 id="investment-thank-you-heading" class="q-title" tabindex="-1">Thank you for your interest in Ignite Co.</h3><p>Based on your answers, it doesn't seem like we're the right fit for your business at this time, and we don't want to waste your time.</p><p>When you're in a position to invest in growing your business, we'd love to reconnect.</p></div>
+ <p id="investment-test-note" class="q-desc hidden">Test passed. No lead was saved, sent to Meta, or booked.</p>
 </div>
 </div></div>
 </div></section></div>
@@ -1183,7 +1195,8 @@ function trackEvent(name,properties={}){
 const steps=[
  {key:'project_type',title:'What type of projects do you specialize in?',options:[['interior_remodeling','Interior Remodeling'],['outdoor_services','Decks & Patios'],['flooring_coatings','Epoxy & Concrete'],['mechanical_trades','HVAC / Electrical'],['other_service','Other']]},
  {key:'biggest_gap',title:"What's your biggest challenge with getting more projects?",options:[['not_enough_leads','Not enough leads'],['lead_quality','Poor-quality leads'],['inconsistent_growth','Inconsistent workflow'],['relying_on_referrals','Relying too much on referrals']]},
- {key:'readiness',title:'How soon are you looking to start getting more projects?',options:[['ready_now','Immediately'],['within_30_days','Within 30 days'],['one_to_three_months','Within 60–90 days'],['just_exploring','Just exploring options']]}
+ {key:'readiness',title:'How soon are you looking to start getting more projects?',options:[['ready_now','Immediately'],['within_30_days','Within 30 days'],['one_to_three_months','Within 60–90 days'],['just_exploring','Just exploring options']]},
+ {key:'investment_readiness',title:"If you're a good fit, are you in a position to invest at least $1,500 to acquire more projects?",options:[['ready_to_invest',"Yes, I'm ready to grow"],['not_right_now','Not right now']]}
 ];
 if(testMode){
  const banner=document.createElement('p');
@@ -1405,7 +1418,12 @@ function draw(){
  $('quiz-overlay').dataset.step=String(step+1);
  $('question-view').classList.toggle('hidden',contact);
  $('contact-form').classList.toggle('hidden',!contact);
- if(contact)return;
+ if(contact){
+  const canBook=state.investment_readiness==='ready_to_invest';
+  $('contact-desc').textContent=canBook?'Share your contact details, then choose a time for your growth call.':'Share your contact details to complete your application.';
+  $('submit').textContent=canBook?'Save & See Calendar':'Submit Application';
+  return;
+ }
  const q=steps[step];
  question.textContent=q.title;
  desc.hidden=true;
@@ -1453,10 +1471,12 @@ function draw(){
 $('prev').addEventListener('click',()=>{if(isAdvancing)return;if(step>0){step--;draw();animateInlineStep();question.focus({preventScroll:true});}});
 $('contact-prev').addEventListener('click',()=>{step=steps.length-1;draw();animateInlineStep();question.focus({preventScroll:true});});
 $('contact-form').addEventListener('submit',async e=>{e.preventDefault();if(submitting)return;const form=e.currentTarget;const fe=$('form-error');fe.textContent='';if(step!==steps.length)return;phoneInput.setCustomValidity(normalizeUSPhone(phoneInput.value)?'':'Enter a valid 10-digit US phone number.');if(!form.checkValidity()){const invalid=form.querySelector('input:invalid');fe.textContent=invalid?.validationMessage||'Please complete the required contact details.';invalid?.focus({preventScroll:true});return;}if(!$('consent').checked){fe.textContent='Please confirm the contact consent.';return;}
-if(step!==steps.length||!hasBathAnswers(state)){fe.textContent='Please complete all three questions.';return;}
+if(step!==steps.length||!hasBathAnswers(state)){fe.textContent='Please complete all four questions.';return;}
 if(testMode){
+ if(state.investment_readiness==='not_right_now'){showThankYou();$('investment-test-note').classList.remove('hidden');return;}
  $('question-view').classList.add('hidden');
  form.classList.add('hidden');
+ $('investment-thank-you').classList.add('hidden');
  const booking=$('booking-reveal');
  booking.classList.remove('hidden');
  booking.querySelector('.booking-intro p').textContent='Test passed. No lead was saved or sent to Meta. The live calendar is disabled in test mode.';
@@ -1469,24 +1489,36 @@ if(testMode){
 const data=new FormData(form),query=landingParams;
 const previousReceipt=readSubmission();
 const contactRecord={name:String(data.get('name')||'').trim(),phone:normalizeUSPhone(data.get('phone'))||String(data.get('phone')||'').trim(),email:String(data.get('email')||'').trim(),business_name:String(data.get('business_name')||'').trim(),service_area:previousReceipt?.contact?.service_area||previousReceipt?.answers?.service_area||null};
-const payload={...state,...adTracking,funnel_version:'service_business_v3',question_set:'high_ticket_estimates',quiz_revision:'high_ticket_v1',service_area:contactRecord.service_area,...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
+const payload={...state,...adTracking,funnel_version:'service_business_v3',question_set:'high_ticket_estimates',quiz_revision:'high_ticket_v2',service_area:contactRecord.service_area,...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
 submitting=true;$('submit').disabled=true;$('submit').textContent='Saving your application…';
 try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),16000);let response;try{response=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});}finally{clearTimeout(timeout);}
 if(!response.ok){let detail;try{detail=await response.json();}catch{}throw new Error(detail?.error || 'Could not save your application. Please try again.')}
 const receipt=await response.json();
-if(!receipt.ok||!receipt.submission_id||!receipt.edit_token)throw new Error('Unable to confirm saved application.');
-// Both initialized Meta datasets receive the Lead event once for a new saved application.
-// Editing an existing submission must not inflate conversion counts.
-if(!previousReceipt && typeof window.fbq==='function'){
+if(!receipt.ok||!receipt.submission_id||!receipt.edit_token||typeof receipt.can_book!=='boolean')throw new Error('Unable to confirm saved application. Please refresh and try again.');
+const canBook=receipt.can_book===true&&state.investment_readiness==='ready_to_invest';
+// Only investment-ready applications count as Meta Lead conversions. Keep submission-ID deduplication.
+const alreadySent=!!previousReceipt&&previousReceipt.lead_event_sent!==false;
+if(canBook&&!alreadySent&&typeof window.fbq==='function'){
  const dimensions=Object.fromEntries(Object.entries(adTracking).filter(([,value])=>value));
  window.fbq('track','Lead',dimensions,{eventID:receipt.submission_id});
 }
-trackEvent('generate_lead',{lead_source:'service_business_growth_quiz'});
-showBookingStep();
-try{window.sessionStorage.setItem('igniteHomeServicesSubmission',JSON.stringify({submission_id:receipt.submission_id,edit_token:receipt.edit_token,funnel_version:'service_business_v3',answers:{...state},contact:contactRecord}));}catch{}}
-catch(ex){fe.textContent=ex.name==='AbortError'?'The request timed out. Please try again.':ex.message||'Unable to save. Please try again.'}finally{submitting=false;$('submit').disabled=false;$('submit').textContent='Save & See Calendar'}});
+if(canBook){if(!alreadySent)trackEvent('generate_lead',{lead_source:'service_business_growth_quiz'});showBookingStep();}
+else{trackEvent('application_investment_not_ready',{lead_source:'service_business_growth_quiz'});showThankYou();}
+try{window.sessionStorage.setItem('igniteHomeServicesSubmission',JSON.stringify({submission_id:receipt.submission_id,edit_token:receipt.edit_token,funnel_version:'service_business_v3',lead_event_sent:alreadySent||canBook,answers:{...state},contact:contactRecord}));}catch{}}
+catch(ex){fe.textContent=ex.name==='AbortError'?'The request timed out. Please try again.':ex.message||'Unable to save. Please try again.'}finally{submitting=false;$('submit').disabled=false;$('submit').textContent=state.investment_readiness==='ready_to_invest'?'Save & See Calendar':'Submit Application'}});
 
+function showThankYou(){
+ $('question-view').classList.add('hidden');
+ $('contact-form').classList.add('hidden');
+ $('booking-reveal').classList.add('hidden');
+ $('calendar').removeAttribute('src');
+ document.querySelector('#booking-reveal .calendar-link').removeAttribute('href');
+ $('investment-thank-you').classList.remove('hidden');
+ $('investment-thank-you-heading').focus({preventScroll:true});
+}
 function showBookingStep(){
+ if(state.investment_readiness!=='ready_to_invest'){showThankYou();return;}
+ $('investment-thank-you').classList.add('hidden');
  trackEvent('booking_calendar_view',{booking_provider:'highlevel'});
  $('question-view').classList.add('hidden');
  $('contact-form').classList.add('hidden');
@@ -1506,8 +1538,8 @@ function showBookingStep(){
  $('booking-heading').focus({preventScroll:true});
 }
 function hasBathAnswers(answers){return !!answers&&steps.every(q=>q.type==='text'?typeof answers[q.key]==='string'&&answers[q.key].trim().length>=2&&answers[q.key].trim().length<=150:q.options.some(([value])=>value===answers[q.key]));}
-function readSubmission(){if(testMode)return null;try{const r=JSON.parse(window.sessionStorage.getItem('igniteHomeServicesSubmission')||'null');if(r&&r.submission_id&&r.edit_token&&r.funnel_version==='service_business_v3'&&hasBathAnswers(r.answers))return r;}catch{}return null;}
-function returnToAnswers(){$('booking-reveal').classList.add('hidden');step=hasBathAnswers(state)?steps.length-1:0;draw();question.setAttribute('tabindex','-1');question.focus({preventScroll:true});}
+function readSubmission(){if(testMode)return null;try{const r=JSON.parse(window.sessionStorage.getItem('igniteHomeServicesSubmission')||'null');if(r&&r.submission_id&&r.edit_token&&r.funnel_version==='service_business_v3'&&r.answers&&steps.slice(0,-1).every(q=>q.options.some(([v])=>v===r.answers[q.key])))return r;}catch{}return null;}
+function returnToAnswers(){$('booking-reveal').classList.add('hidden');$('investment-thank-you').classList.add('hidden');step=hasBathAnswers(state)?steps.length-1:0;draw();question.setAttribute('tabindex','-1');question.focus({preventScroll:true});}
 $('booking-back').addEventListener('click',returnToAnswers);
 const previous=readSubmission();
 if(previous&&previous.answers&&previous.contact){
@@ -1518,7 +1550,9 @@ if(previous&&previous.answers&&previous.contact){
  for(const key of ['phone','email','business_name']){const value=previous.contact[key];if(typeof value==='string') $('contact-form').elements.namedItem(key).value=value;}
  $('phone').value=formatUSPhone($('phone').value);
  $('consent').checked=true;
- showBookingStep();
+ if(state.investment_readiness==='ready_to_invest')showBookingStep();
+ else if(state.investment_readiness==='not_right_now')showThankYou();
+ else{step=steps.length-1;draw();}
 }else draw();
 
 /* Track meaningful content visibility, rather than only page load. */
