@@ -56,10 +56,7 @@ module.exports = async function handler(req,res) {
   const isCapacityFlow = data.funnel_version === 'service_business_v3';
   const isBathroomOffer = isCapacityFlow && data.question_set === 'bathroom_estimates';
   const isGeneralEstimateOffer = isCapacityFlow && data.question_set === 'home_service_estimates';
-  const isHighTicketOffer = isCapacityFlow && data.question_set === 'high_ticket_estimates' && ['high_ticket_v1','high_ticket_v2'].includes(data.quiz_revision);
-  const isInvestmentQuiz = isHighTicketOffer && data.quiz_revision === 'high_ticket_v2';
-  if(isInvestmentQuiz && !['ready_to_invest','not_right_now'].includes(data.investment_readiness)) return send(res,400,{error:'Please confirm your investment readiness'});
-  const canBook = !isInvestmentQuiz || data.investment_readiness === 'ready_to_invest';
+  const isHighTicketOffer = isCapacityFlow && data.question_set === 'high_ticket_estimates' && data.quiz_revision === 'high_ticket_v1';
   const highTicketServices = {interior_remodeling:'Interior Remodeling',outdoor_services:'Decks & Patios',flooring_coatings:'Epoxy & Concrete',mechanical_trades:'HVAC / Electrical',other_service:'Other'};
   const isEstimateOffer = isBathroomOffer || isGeneralEstimateOffer || isHighTicketOffer;
   const isBathroomReadiness = (isBathroomOffer || isHighTicketOffer) && data.readiness != null;
@@ -150,7 +147,6 @@ module.exports = async function handler(req,res) {
     website:data.website?limited(data.website,250):null,
     project_type:isBathroomOffer?'bathrooms':(data.project_type??'junk_removal'),monthly_revenue:data.monthly_revenue??null,monthly_inquiries:isEstimateOffer?null:(data.monthly_inquiries??null),readiness:isBathroomReadiness?data.readiness:(isEstimateOffer?null:(data.readiness??null)),
     biggest_gap:isBathroomChallenge?data.biggest_gap:(isCapacityFlow?null:(gaps[0]??null)),biggest_gaps:isBathroomChallenge?[data.biggest_gap]:(isCapacityFlow?[]:gaps),capacity:isBathroomReadiness?null:(isEstimateOffer?bathroomAnswers.capacityStorage[data.capacity]:(data.capacity??null)),consent:true,source:'home_services_funnel',
-    ...(isInvestmentQuiz?{investment_readiness:data.investment_readiness}:{}),
     ...(isBathroomOffer?{monthly_bathroom_remodels:data.monthly_bathroom_remodels}:{}),
     ...(isBathroomProjectValue?{average_project_value:data.average_project_value}:{}),
     utm_source:limited(data.utm_source,100)||null,
@@ -178,8 +174,7 @@ module.exports = async function handler(req,res) {
     // A GoHighLevel incoming webhook is a server-to-server integration.
     // Keep its URL out of the public webpage and never send the edit token.
     const webhookUrl = process.env.GHL_LEAD_WEBHOOK_URL;
-    // Preserve financially unqualified applications in Supabase, without starting the existing sales/booking workflow.
-    if(webhookUrl && canBook) {
+    if(webhookUrl) {
       const webhookPayload = {
         event_type: isEdit ? 'application_updated' : 'application_submitted',
         submission_id: submissionId,
@@ -210,7 +205,6 @@ module.exports = async function handler(req,res) {
         ...(isBathroomOffer?{monthly_bathroom_remodels:payload.monthly_bathroom_remodels,monthly_bathroom_remodels_text:bathroomAnswers.remodels[payload.monthly_bathroom_remodels]}:{}),
         ...(isBathroomProjectValue?{average_project_value:payload.average_project_value,average_project_value_text:bathroomAnswers.projectValue[payload.average_project_value]}:{}),
         consent: true,
-        ...(isInvestmentQuiz?{investment_readiness:payload.investment_readiness,investment_readiness_text:"Yes, I'm ready to grow",qualification_status:'investment_ready'}:{}),
         ...(isTerritoryFlow ? {service_zip: payload.service_area, qualification_status: payload.monthly_revenue === 'under_20k' ? 'under_20k_review' : '20k_plus'} : {}),
         source: ['service_business_v2','service_business_v3'].includes(data.funnel_version) ? 'Ignite Service Business Funnel' : (['kitchens','bathrooms','both'].includes(payload.project_type) ? 'Ignite Kitchen & Bath Funnel' : 'Ignite Home Services Funnel'),
         funnel_version: ['territory_booking_v1','service_business_v2','service_business_v3'].includes(data.funnel_version) ? data.funnel_version : null,
@@ -233,11 +227,11 @@ module.exports = async function handler(req,res) {
       } catch (hookError) {
         console.error('GoHighLevel webhook delivery failed:',hookError?.name || 'UnknownError');
       }
-    } else if(canBook) {
+    } else {
       console.error('GoHighLevel webhook environment variable not configured');
     }
 
-    return send(res,isEdit?200:201,{ok:true,submission_id:submissionId,edit_token:editToken,...(isInvestmentQuiz?{can_book:canBook}:{})});
+    return send(res,isEdit?200:201,{ok:true,submission_id:submissionId,edit_token:editToken});
   } catch(err) {
     console.error('Application submission failed:',err?.name || 'UnknownError');
     return send(res,503,{error:'Unable to save application right now'});
