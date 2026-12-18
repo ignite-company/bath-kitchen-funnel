@@ -1001,6 +1001,13 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 .ignite-quiz-dismiss{position:absolute;top:6px;right:8px;display:grid;place-items:center;height:38px;width:38px;border:1px solid #ddd;border-radius:50%;background:#fff;color:#000;font-size:24px;line-height:1}
 html:has(.ignite-quiz-dialog[open]){overflow:hidden}
 </style>
+<style id="ignite-preview-proof-stack">
+.ignite-proof-stack{background:#fff;padding:clamp(9px,2vw,16px) 0 clamp(12px,2vw,22px)}
+.ignite-proof-stack .ignite-testimonial-heading{padding:0 12px}
+.ignite-proof-stack .ignite-video-testimonials{width:min(710px,calc(100% - 24px));margin:0 auto}
+.ignite-proof-stack .ignite-proof-section,
+.ignite-proof-stack .ignite-companies{background:#fff!important;border:0!important;padding:0!important;margin:clamp(12px,2.5vw,24px) 0 0!important}
+</style>
 </head>
 <body>
 <!-- Meta Pixel noscript fallback -->
@@ -1051,24 +1058,6 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
    <button type="button" class="ignite-territory-button" aria-haspopup="dialog" aria-controls="ignite-quiz-dialog">Claim your territory</button>
    <p class="ignite-sales-proof"><span>5,000+ leads</span> <span aria-hidden="true">·</span> <span>$1M in projects value for clients</span> <span aria-hidden="true">·</span> <span>limited spots available</span></p>
  </div>
-<h2 class="ignite-testimonial-heading" id="ignite-testimonial-heading">hear from the companies who've joined</h2>
-<div class="ignite-video-testimonials" role="group" aria-labelledby="ignite-testimonial-heading">
-  <div class="ignite-testimonial-card">
-    <video playsinline preload="metadata" aria-label="Jeremy testimonial" src="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4#t=0.001"></video>
-    <button type="button" class="ignite-testimonial-play" aria-label="Play Jeremy's testimonial"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L20 12z"/></svg></button>
-    <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4" target="_blank" rel="noopener" hidden>Open video</a>
-  </div>
-  <div class="ignite-testimonial-card">
-    <video playsinline preload="metadata" aria-label="Ryan testimonial" src="https://files.leadconnectorhq.com/file/6b2554a7dd5f6a8bea52ee2e/ignite-ads-ryan-mac-1.mov#t=0.001"></video>
-    <button type="button" class="ignite-testimonial-play" aria-label="Play Ryan's testimonial"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L20 12z"/></svg></button>
-    <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b2554a7dd5f6a8bea52ee2e/ignite-ads-ryan-mac-1.mov" target="_blank" rel="noopener" hidden>Open video</a>
-  </div>
-  <div class="ignite-testimonial-card">
-    <video playsinline preload="metadata" aria-label="Gefrey testimonial" src="https://files.leadconnectorhq.com/file/6b255561a35c70a8c3a10734/gefrey-ignite-ads-1.mov#t=0.001"></video>
-    <button type="button" class="ignite-testimonial-play" aria-label="Play Gefrey's testimonial"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L20 12z"/></svg></button>
-    <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b255561a35c70a8c3a10734/gefrey-ignite-ads-1.mov" target="_blank" rel="noopener" hidden>Open video</a>
-  </div>
-</div>
 <dialog class="ignite-quiz-dialog" id="ignite-quiz-dialog" aria-label="Claim your territory">
   <button type="button" class="ignite-quiz-dismiss" aria-label="Close quiz" autofocus>×</button>
 <div class="quiz-overlay" id="quiz-overlay" data-step="1" role="group" aria-label="Growth call questions"><section class="section qualification"><div class="container"><div class="quiz" id="quiz">
@@ -1097,15 +1086,27 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 </div></section></div>
 </dialog>
 </div></section>
-<section class="ignite-proof-section" id="proof" aria-labelledby="ignite-proof-title">
+<section class="ignite-proof-stack" aria-labelledby="ignite-testimonial-heading">
+<h2 class="ignite-testimonial-heading" id="ignite-testimonial-heading">Hear from the companies who've joined</h2>
+<div class="ignite-video-testimonials" role="group" aria-label="Client video testimonials">
+  <div class="ignite-testimonial-card">
+    <video playsinline preload="metadata" aria-label="Jeremy testimonial" src="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4#t=0.001"></video>
+    <button type="button" class="ignite-testimonial-play" aria-label="Play Jeremy's testimonial"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L20 12z"/></svg></button>
+    <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4" target="_blank" rel="noopener" hidden>Open video</a>
+  </div>
+  <div class="ignite-testimonial-card">
+    <video playsinline preload="metadata" aria-label="Ryan testimonial" src="https://files.leadconnectorhq.com/file/6b2554a7dd5f6a8bea52ee2e/ignite-ads-ryan-mac-1.mov#t=0.001"></video>
+    <button type="button" class="ignite-testimonial-play" aria-label="Play Ryan's testimonial"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L20 12z"/></svg></button>
+    <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b2554a7dd5f6a8bea52ee2e/ignite-ads-ryan-mac-1.mov" target="_blank" rel="noopener" hidden>Open video</a>
+  </div>
+  <div class="ignite-testimonial-card">
+    <video playsinline preload="metadata" aria-label="Gefrey testimonial" src="https://files.leadconnectorhq.com/file/6b255561a35c70a8c3a10734/gefrey-ignite-ads-1.mov#t=0.001"></video>
+    <button type="button" class="ignite-testimonial-play" aria-label="Play Gefrey's testimonial"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L20 12z"/></svg></button>
+    <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b255561a35c70a8c3a10734/gefrey-ignite-ads-1.mov" target="_blank" rel="noopener" hidden>Open video</a>
+  </div>
+</div>
+<div class="ignite-proof-section" id="proof">
   <div class="container">
-    <div class="ignite-proof-header">
-      <div>
-        <h2 id="ignite-proof-title">Real Work. <span class="ignite-red-flow">Real Proof.</span></h2>
-        <p>Browse examples of work and results delivered by Ignite. Tap an image to take a closer look.</p>
-      </div>
-
-    </div>
     <div class="ignite-proof-marquee" id="ignite-proof-marquee" role="region" aria-roledescription="carousel" aria-label="Continuously moving examples of Ignite work and results">
       <div class="ignite-proof-marquee-track">
         <div class="ignite-proof-set" id="ignite-proof-original-set"><div class="ignite-proof-slide" data-proof-index="0" role="button" tabindex="0" aria-label="Enlarge proof image 1 of 10"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a3da1bb355a0e846b4dcd98.jpg" alt="Example of Ignite work or results, image 1 of 10" loading="lazy" decoding="async"></div>
@@ -1131,17 +1132,9 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       </div>
     </div>
   </div>
-</section>
-<section class="ignite-hero-details"><div class="container">
- <div class="ignite-offer-box">Better lead flow. Faster follow-up. More booked jobs. <strong>Built around the service you provide, not a generic marketing template.</strong></div>
-</div></section>
-
-<section class="ignite-companies" aria-labelledby="ignite-companies-title">
+</div>
+<div class="ignite-companies">
   <div class="container">
-    <div class="ignite-companies-header">
-      <h2 id="ignite-companies-title">Companies That <span class="ignite-red-flow">Trusted Ignite.</span></h2>
-
-    </div>
     <div class="ignite-logos-scroll" id="ignite-logos-scroll" tabindex="0" role="group" aria-label="Company logos, scroll horizontally for more">
       <div class="ignite-logos-track">
         <div class="ignite-logos-set"><div class="ignite-proof-logo-card"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a03b9a9c56db4013f612d9f.png" alt="Company we've worked with, logo 1" loading="eager" decoding="async" fetchpriority="high"></div>
@@ -1195,6 +1188,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       </div>
     </div>
   </div>
+</div>
 </section>
 <dialog id="ignite-proof-lightbox" class="ignite-proof-lightbox" aria-label="Enlarged proof image">
   <div class="ignite-proof-lightbox-top">
