@@ -972,6 +972,19 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 .ignite-preview-brand{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px 7px;background:#fff;color:#000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;font-size:20px;font-weight:650;letter-spacing:-.035em;line-height:1.15}
 .ignite-preview-brand img{display:block;width:35px;height:35px;object-fit:contain;flex:none}
 </style>
+<style id="ignite-preview-sales-hero">
+.hero .ignite-sales-hero{text-align:center;width:min(100%,860px);margin:13px auto 24px}
+.hero .ignite-sales-hero h1#hero-heading.ignite-sales-headline{margin:0 auto!important;color:#d81d31;font-size:clamp(38px,8.9vw,86px)!important;font-weight:900;line-height:.99!important;letter-spacing:-.065em;text-wrap:balance}
+.hero .ignite-sales-subheadline{color:#000;margin:clamp(14px,2.4vw,24px) auto 0;max-width:690px;font-size:clamp(20px,4.55vw,36px);font-weight:800;line-height:1.12;letter-spacing:-.04em;text-wrap:balance}
+.hero .ignite-vsl-placeholder{width:min(710px,100%);aspect-ratio:16/9;margin:clamp(20px,4vw,34px) auto 0;border-radius:14px;border:1px solid #e5e5e5;background:#f5f5f5;color:#555;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:650}
+.hero .ignite-vsl-placeholder-icon{display:grid;place-items:center;border-radius:50%;width:45px;height:45px;background:#fff;color:#222;border:1px solid #e3e3e3}
+.hero .ignite-territory-button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin-top:clamp(20px,3.5vw,32px);padding:12px 34px;background:#ce1c31;color:#fff;border:1px solid transparent;border-radius:10px;font-size:clamp(17px,3.3vw,21px);font-weight:800}
+.hero .ignite-territory-button:hover{background:#ae1527}
+.hero .ignite-sales-proof{margin:12px auto 0;color:#666;font-size:clamp(11px,2.7vw,13px);font-weight:500;line-height:1.5;text-wrap:balance}
+.hero .ignite-sales-proof span{display:inline-block}
+#quiz-overlay{scroll-margin-top:18px}
+@media(max-width:430px){.hero .ignite-sales-hero{margin-top:10px}.hero .ignite-territory-button{padding-inline:26px}}
+</style>
 </head>
 <body>
 <!-- Meta Pixel noscript fallback -->
@@ -1012,7 +1025,16 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
   <span>Ignite Co.</span>
 </div>
 <section class="hero" aria-labelledby="hero-heading"><div class="container">
- <h1 id="hero-heading"><span class="ignite-headline-guarantee"><span class="ignite-headline-primary">Get 10 Qualified <span class="ignite-headline-gradient">Bathroom Estimates</span> in Your Calendar</span></span></h1>
+ <div class="ignite-sales-hero">
+   <h1 id="hero-heading" class="ignite-sales-headline">Remodeling Business Owners:</h1>
+   <p class="ignite-sales-subheadline">Join a system that brings you projects consistently.</p>
+   <div class="ignite-vsl-placeholder" role="img" aria-label="Sales video placeholder">
+     <span class="ignite-vsl-placeholder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 4.8v14.4L20 12z"/></svg></span>
+     <span>VSL placeholder</span>
+   </div>
+   <a class="ignite-territory-button" href="#quiz-overlay">Claim your territory</a>
+   <p class="ignite-sales-proof"><span>5,000+ leads</span> <span aria-hidden="true">·</span> <span>$1M in projects value for clients</span> <span aria-hidden="true">·</span> <span>limited spots available</span></p>
+ </div>
 <div class="quiz-overlay" id="quiz-overlay" data-step="1" role="group" aria-label="Growth call questions"><section class="section qualification"><div class="container"><div class="quiz" id="quiz">
 <div class="quiz-body">
 <div id="question-view"><h3 id="question" class="q-title" tabindex="-1">How many bathroom remodels are you doing now?</h3><p id="question-desc" class="q-desc" hidden></p><p class="quiz-inline-label" id="quiz-inline-label">Choose One <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-5-5 5 5 5-5"/></svg></p><div id="options" class="options"></div><p class="error" id="quiz-error" role="alert"></p><div class="quiz-actions"><button class="linkbtn" type="button" id="prev" disabled>← Back</button><span class="quiz-auto-note">Select an answer to continue</span></div></div>
