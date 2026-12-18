@@ -960,6 +960,14 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 .ignite-brand>span small{border:1px solid #d5d5d5}
 #quiz-overlay .field :is(input,textarea,select):focus{border-color:#000!important}
 </style>
+<style id="ignite-preview-availability">
+.ignite-availability{margin:0;width:100%;min-height:40px;padding:12px 10px;display:flex;align-items:center;justify-content:center;gap:8px;background:#000;color:#fff;text-align:center;font-size:clamp(11px,3.3vw,15px);font-weight:750;line-height:1.35;letter-spacing:.025em}
+.ignite-availability time{white-space:nowrap}
+.ignite-availability-date:not([hidden]){display:inline}
+.ignite-availability-dot{display:block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#36e76e;animation:ignite-availability-pulse 1.8s ease-out infinite}
+@keyframes ignite-availability-pulse{0%{box-shadow:0 0 0 0 rgba(54,231,110,.58)}75%,100%{box-shadow:0 0 0 7px rgba(54,231,110,0)}}
+@media(prefers-reduced-motion:reduce){.ignite-availability-dot{animation:none}}
+</style>
 </head>
 <body>
 <!-- Meta Pixel noscript fallback -->
@@ -971,10 +979,30 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 /></noscript>
 
 <main id="top">
-<header class="ignite-topbar"><div class="container ignite-topbar-inner">
- <a href="#top" class="ignite-brand"><img src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a03b7c8f90b5bc73b099791.png" alt="Ignite Company" width="50" height="50"><span><small>GROWTH SYSTEMS</small><strong>IGNITE</strong></span></a>
- <div class="ignite-top-proof"><span>★★★★★</span> $1M in Project Revenue</div>
-</div></header>
+<header class="ignite-availability" aria-label="Remodeling availability">
+  <span class="ignite-availability-dot" aria-hidden="true"></span>
+  <span>23 Remodeling Spots Available<span class="ignite-availability-date" hidden> * <time id="ignite-availability-date"></time></span></span>
+</header>
+<script>
+(() => {
+  const date = document.getElementById("ignite-availability-date");
+  const format = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
+  const iso = new Intl.DateTimeFormat("en-CA", {timeZone:"America/New_York",month:"2-digit",day:"2-digit",year:"numeric"});
+  function refreshDate() {
+    const now = new Date();
+    const parts = Object.fromEntries(format.formatToParts(now).map(({type,value}) => [type,value]));
+    const [year,month,day] = ["year","month","day"].map(type => iso.formatToParts(now).find(part => part.type === type).value);
+    const n = Number(parts.day);
+    const suffix = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n % 10] || "th");
+    date.textContent = parts.month.replace(/\.$/,"") + (parts.month === "May" ? "" : ".") + " " + n + suffix + " " + parts.year;
+    date.dateTime = [year,month,day].join("-");
+    date.parentElement.hidden = false;
+  }
+  refreshDate();
+  setInterval(refreshDate,30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshDate(); });
+})();
+</script>
 <section class="hero" aria-labelledby="hero-heading"><div class="container">
  <h1 id="hero-heading"><span class="ignite-headline-guarantee"><span class="ignite-headline-primary">Get 10 Qualified <span class="ignite-headline-gradient">Bathroom Estimates</span> in Your Calendar</span></span></h1>
 <div class="quiz-overlay" id="quiz-overlay" data-step="1" role="group" aria-label="Growth call questions"><section class="section qualification"><div class="container"><div class="quiz" id="quiz">
