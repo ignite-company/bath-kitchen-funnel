@@ -52,6 +52,8 @@ module.exports = async function handler(req,res) {
   // Honeypot. Never create records for bots filling hidden fields.
   if(data.other_field) return send(res,201,{ok:true});
   // Keep earlier quiz versions working while supporting capacity-based qualification.
+  const isPopupFlow = data.funnel_version === 'ignite_popup_dec18';
+  const popupRevenue = {under_10k:'Under $10k', '10k_20k':'$10k - $20k', '30k_50k':'$30k - 50k', '50k_plus':'$50k+'};
   const isOctoberFlow = data.funnel_version === 'service_business_oct26';
   const isTerritoryFlow = data.funnel_version === 'territory_booking_v1';
   const isCapacityFlow = data.funnel_version === 'service_business_v3';
@@ -66,7 +68,10 @@ module.exports = async function handler(req,res) {
   const isBathroomChallenge = isHighTicketOffer || (isBathroomOffer && (isShortBathroomQuiz || data.quiz_revision === 'challenge_v1' || data.biggest_gap != null));
   const isBathroomProjectValue = isBathroomOffer && (data.average_project_value != null || data.quiz_revision === 'project_value_v1');
   const isConstructionApplication = data.readiness != null;
-  if(isOctoberFlow) {
+  if(isPopupFlow) {
+    if(!['yes','no'].includes(data.available_for_estimates) || !isChoice(popupRevenue,data.monthly_revenue_band) || data.meeting_commitment !== 'yes') return send(res,400,{error:'Please complete all three questions before continuing.'});
+    if(['monthly_revenue','capacity','readiness','biggest_gap','biggest_gaps','monthly_inquiries','project_type','submission_id','edit_token'].some(key=>data[key]!=null)) return send(res,400,{error:'Invalid qualification answers'});
+  } else if(isOctoberFlow) {
     if(!['junk_removal','tree_service','landscaping','hvac','plumbing','electrical','roofing','remodeling','cleaning','painting','auto_detailing','pressure_washing','other_service'].includes(data.project_type)) return send(res,400,{error:'Please select your service business type'});
     if(!['not_enough_leads','missed_calls','low_conversion','poor_follow_up','online_presence','operations','inconsistent_growth'].includes(data.biggest_gap)) return send(res,400,{error:'Please select your biggest challenge'});
     if(!['ready_now','within_30_days','one_to_three_months','just_exploring'].includes(data.readiness)) return send(res,400,{error:'Please confirm when you want to improve your business'});
@@ -105,7 +110,7 @@ module.exports = async function handler(req,res) {
   // Allow legacy open forms to send these fields, but never require them.
   for(const key of ['monthly_revenue','capacity']) if(!isEstimateOffer && data[key] != null && !allowed[key].includes(data[key])) return send(res,400,{error:'Invalid qualification answer'});
   const gaps = Array.isArray(data.biggest_gaps) ? [...new Set(data.biggest_gaps)] : (typeof data.biggest_gap === 'string' ? [data.biggest_gap] : []);
-  if((!isCapacityFlow && !isTerritoryFlow && !gaps.length) || gaps.length > allowed.biggest_gap.length || !gaps.every(value=>typeof value==='string' && allowed.biggest_gap.includes(value))){
+  if((!isPopupFlow && !isCapacityFlow && !isTerritoryFlow && !gaps.length) || gaps.length > allowed.biggest_gap.length || !gaps.every(value=>typeof value==='string' && allowed.biggest_gap.includes(value))){
     return send(res,400,{error:'Select at least one business challenge'});
   }
   // Support a single Name field while remaining compatible with older saved forms.
@@ -150,8 +155,13 @@ module.exports = async function handler(req,res) {
     phone:normalizedPhone,
     service_area:serviceArea||null,
     website:data.website?limited(data.website,250):null,
-    project_type:isBathroomOffer?'bathrooms':(data.project_type??'junk_removal'),monthly_revenue:data.monthly_revenue??null,monthly_inquiries:isEstimateOffer?null:(data.monthly_inquiries??null),readiness:isBathroomReadiness?data.readiness:(isEstimateOffer?null:(data.readiness??null)),
+    project_type:isPopupFlow?'remodeling':isBathroomOffer?'bathrooms':(data.project_type??'junk_removal'),monthly_revenue:data.monthly_revenue??null,monthly_inquiries:isEstimateOffer?null:(data.monthly_inquiries??null),readiness:isBathroomReadiness?data.readiness:(isEstimateOffer?null:(data.readiness??null)),
     biggest_gap:isBathroomChallenge?data.biggest_gap:(isCapacityFlow?null:(gaps[0]??null)),biggest_gaps:isBathroomChallenge?[data.biggest_gap]:(isCapacityFlow?[]:gaps),capacity:isBathroomReadiness?null:(isEstimateOffer?bathroomAnswers.capacityStorage[data.capacity]:(data.capacity??null)),consent:true,source:'home_services_funnel',
+    ...(isPopupFlow?{popup_qualification:{
+      available_for_estimates:data.available_for_estimates,
+      monthly_revenue_band:data.monthly_revenue_band,
+      meeting_commitment:data.meeting_commitment
+    }}:{}),
     ...(isBathroomOffer?{monthly_bathroom_remodels:data.monthly_bathroom_remodels}:{}),
     ...(isBathroomProjectValue?{average_project_value:data.average_project_value}:{}),
     utm_source:limited(data.utm_source,100)||null,
@@ -194,7 +204,7 @@ module.exports = async function handler(req,res) {
         website: payload.website,
         project_type: payload.project_type,
         monthly_revenue: payload.monthly_revenue,
-        monthly_revenue_text: isEstimateOffer?(bathroomAnswers.revenue[data.monthly_revenue]??null):({under_20k:'Under $20,000', '20k_50k':'$20,000–$49,999','50k_100k':'$50,000–$99,999', '100k_plus':'$100,000+', '5k_10k':'$5,000–$10,000', '10k_30k':'$10,000–$30,000', '30k_60k':'$30,000–$60,000', '60k_100k':'$60,000–$100,000'}[payload.monthly_revenue] || payload.monthly_revenue),
+        monthly_revenue_text: isPopupFlow?popupRevenue[data.monthly_revenue_band]:isEstimateOffer?(bathroomAnswers.revenue[data.monthly_revenue]??null):({under_20k:'Under $20,000', '20k_50k':'$20,000–$49,999','50k_100k':'$50,000–$99,999', '100k_plus':'$100,000+', '5k_10k':'$5,000–$10,000', '10k_30k':'$10,000–$30,000', '30k_60k':'$30,000–$60,000', '60k_100k':'$60,000–$100,000'}[payload.monthly_revenue] || payload.monthly_revenue),
         monthly_inquiries: payload.monthly_inquiries,
         readiness: payload.readiness,
         readiness_text: isOctoberFlow?({ready_now:'As soon as possible',within_30_days:'Within the next 30 days',one_to_three_months:'In 1–3 months',just_exploring:'Just exploring for now'}[payload.readiness]||null):isBathroomReadiness?bathroomAnswers.readiness[data.readiness]:({ready_now:'Yes, ready to implement',need_details:'Open to learning more',not_ready:'Not ready right now'}[payload.readiness] || null),
@@ -211,9 +221,10 @@ module.exports = async function handler(req,res) {
         ...(isBathroomOffer?{monthly_bathroom_remodels:payload.monthly_bathroom_remodels,monthly_bathroom_remodels_text:bathroomAnswers.remodels[payload.monthly_bathroom_remodels]}:{}),
         ...(isBathroomProjectValue?{average_project_value:payload.average_project_value,average_project_value_text:bathroomAnswers.projectValue[payload.average_project_value]}:{}),
         consent: true,
+        ...(isPopupFlow ? {...payload.popup_qualification, monthly_revenue_text:popupRevenue[data.monthly_revenue_band], utm_content:limited(data.utm_content,100)||null, campaign_id:adId(data.campaign_id)} : {}),
         ...(isTerritoryFlow ? {service_zip: payload.service_area, qualification_status: payload.monthly_revenue === 'under_20k' ? 'under_20k_review' : '20k_plus'} : {}),
         source: ['service_business_v2','service_business_v3','service_business_oct26'].includes(data.funnel_version) ? 'Ignite Service Business Funnel' : (['kitchens','bathrooms','both'].includes(payload.project_type) ? 'Ignite Kitchen & Bath Funnel' : 'Ignite Home Services Funnel'),
-        funnel_version: ['territory_booking_v1','service_business_v2','service_business_v3','service_business_oct26'].includes(data.funnel_version) ? data.funnel_version : null,
+        funnel_version: ['ignite_popup_dec18','territory_booking_v1','service_business_v2','service_business_v3','service_business_oct26'].includes(data.funnel_version) ? data.funnel_version : null,
         utm_source: payload.utm_source,
         utm_medium: payload.utm_medium,
         utm_campaign: payload.utm_campaign,
