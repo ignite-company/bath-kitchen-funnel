@@ -1014,6 +1014,24 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 .ignite-booking-frame[hidden],.ignite-booking-test[hidden]{display:none}
 .ignite-booking-test{padding:24px;margin:0}
 html:has(.ignite-booking-dialog[open]){overflow:hidden}
+#ignite-booking-dialog:not([data-stage="calendar"]){width:min(570px,calc(100% - 20px));height:auto;max-height:calc(100dvh - 20px)}
+.ignite-popup-quiz{overflow:auto;padding:clamp(18px,4vw,30px);text-align:left;overscroll-behavior:contain}
+.ignite-popup-quiz [hidden],.ignite-popup-quiz[hidden]{display:none!important}
+.ignite-popup-progress{color:#5b5b5b;font-size:.79rem;font-weight:700;margin-bottom:13px}
+.ignite-popup-quiz fieldset{border:0;padding:0;margin:0;min-width:0}
+.ignite-popup-quiz legend{font-size:clamp(20px,4.6vw,26px);font-weight:780;line-height:1.2;letter-spacing:-.025em;margin:0 0 15px;padding:0}
+.ignite-popup-choice,.ignite-popup-field input{border:1px solid #ddd;border-radius:12px;background:#fff;color:#171717;min-height:44px}
+.ignite-popup-choice{display:flex;align-items:center;gap:10px;padding:10px 13px;margin-bottom:8px;cursor:pointer;font-weight:650}
+.ignite-popup-choice:has(:checked){border-color:#ce1c31;background:#fff6f7}
+.ignite-popup-choice input,.ignite-popup-consent input{accent-color:#ce1c31}
+.ignite-popup-field{display:grid;gap:5px;margin-bottom:9px;font-size:13px;font-weight:700}
+.ignite-popup-field input{padding:8px 12px;width:100%;font-size:16px;font-weight:450}
+.ignite-popup-consent{display:flex;align-items:flex-start;gap:7px;font-size:13px;line-height:1.4;margin-top:12px}
+.ignite-popup-buttons{display:flex;justify-content:space-between;gap:12px;margin-top:15px}
+.ignite-popup-next{margin-left:auto;background:#ce1c31;color:#fff;border:0;border-radius:10px;padding:10px 19px;font-weight:750;min-height:44px}
+.ignite-popup-back{border:0;background:none;color:#222;padding:10px 7px;min-height:44px}
+.ignite-popup-error{color:#a8172a;font-size:14px;margin-top:9px}
+
 @media(max-width:640px){.ignite-booking-dialog{width:calc(100% - 12px);height:calc(100dvh - 12px);border-radius:14px}}
 </style>
 <style id="ignite-preview-proof-stack">
@@ -1097,6 +1115,39 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
     <h2 id="ignite-booking-title">Claim your territory</h2>
     <button type="button" class="ignite-booking-dismiss" aria-label="Close booking" autofocus>×</button>
   </header>
+  <form id="ignite-popup-quiz" class="ignite-popup-quiz">
+    <div class="ignite-popup-progress" aria-live="polite">Step 1 of 4</div>
+    <fieldset data-quiz-page>
+      <legend>Are you currently able to attend qualified estimates &amp; take on more work?</legend>
+      <label class="ignite-popup-choice"><input name="available_for_estimates" type="radio" value="yes" required>Yes</label>
+      <label class="ignite-popup-choice"><input name="available_for_estimates" type="radio" value="no" required>No</label>
+    </fieldset>
+    <fieldset data-quiz-page hidden disabled>
+      <legend>How much revenue are you currently producing per month?</legend>
+      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="under_10k" required>Under $10k</label>
+      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="10k_20k" required>$10k - $20k</label>
+      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="30k_50k" required>$30k - 50k</label>
+      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="50k_plus" required>$50k+</label>
+    </fieldset>
+    <fieldset data-quiz-page hidden disabled>
+      <legend>Please type in "Yes" if you are 100% going to be joining the online meeting you're about to schedule.</legend>
+      <label class="ignite-popup-field"><span>Your answer</span><input name="meeting_commitment" placeholder="Enter your text" required maxlength="20"></label>
+    </fieldset>
+    <fieldset data-quiz-page hidden disabled>
+      <legend>Where can we reach you?</legend>
+      <label class="ignite-popup-field"><span>Full Name</span><input name="name" autocomplete="name" required maxlength="160"></label>
+      <label class="ignite-popup-field"><span>Company Name</span><input name="business_name" autocomplete="organization" required minlength="2" maxlength="150"></label>
+      <label class="ignite-popup-field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
+      <label class="ignite-popup-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      <label class="ignite-popup-consent"><input name="consent" type="checkbox" required> I agree Ignite Co. can contact me about this request.</label>
+    </fieldset>
+    <input name="other_field" type="text" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="ignite-popup-error" role="alert" hidden></p>
+    <div class="ignite-popup-buttons">
+      <button class="ignite-popup-back" type="button" hidden>Back</button>
+      <button class="ignite-popup-next" type="submit">Continue</button>
+    </div>
+  </form>
   <iframe id="ignite-booking-frame" class="ignite-booking-frame" title="Ignite Co. appointment form and available times" data-src="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" hidden></iframe>
   <p class="ignite-booking-test" hidden>The calendar is disabled in test mode. No information is submitted.</p>
 </dialog>
@@ -1471,25 +1522,85 @@ window.requestAnimationFrame(animateLogos);
   const frame = document.getElementById("ignite-booking-frame");
   const query = new URLSearchParams(location.search);
   const testMode = query.get('ignite_test') === '1';
-  if (testMode) modal.querySelector(".ignite-booking-test").hidden = false;
   const widgetUrl = new URL(frame.dataset.src);
   for (const key of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','fbclid','gclid','wbraid','gbraid','campaign_id','adset_id','ad_id','placement']) {
     const value = query.get(key);
     if (value && value.length <= 500) widgetUrl.searchParams.set(key,value);
   }
+  const quiz = modal.querySelector("#ignite-popup-quiz");
+  const pages = [...quiz.querySelectorAll("[data-quiz-page]")];
+  const next = quiz.querySelector(".ignite-popup-next");
+  const back = quiz.querySelector(".ignite-popup-back");
+  const error = quiz.querySelector(".ignite-popup-error");
+  const answer = quiz.elements.meeting_commitment;
+  const attribution = Object.fromEntries(widgetUrl.searchParams);
+  const answers = {};
+  let page = 0;
+  let submitted = false;
+  let submitting = false;
+  function showPage(index) {
+    page = index;
+    pages.forEach((panel,i) => { panel.hidden = panel.disabled = index !== i; });
+    quiz.querySelector(".ignite-popup-progress").textContent = "Step " + (index+1) + " of " + pages.length;
+    back.hidden = index === 0;
+    next.textContent = index === pages.length-1 ? "See available times" : "Continue";
+    error.hidden = true;
+    quiz.scrollTop = 0;
+  }
+  function showCalendar() {
+    modal.dataset.stage = "calendar";
+    modal.querySelector("h2").textContent = "Pick a time to talk";
+    quiz.hidden = true;
+    if (testMode) {
+      modal.querySelector(".ignite-booking-test").hidden = false;
+      return;
+    }
+    frame.src = widgetUrl.href;
+    frame.hidden = false;
+    if (typeof window.gtag === "function") window.gtag("event","booking_calendar_view",{booking_provider:"highlevel"});
+  }
+  back.addEventListener("click", () => { if (!submitting && page > 0) showPage(page-1); });
+  answer.addEventListener("input", () => answer.setCustomValidity(""));
+  quiz.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (submitting || submitted) return;
+    const current = Object.fromEntries(new FormData(quiz));
+    if (page === 2 && current.meeting_commitment.trim().toLowerCase() !== "yes") {
+      answer.setCustomValidity('Please type Yes to continue.');
+      answer.reportValidity();
+      return;
+    }
+    Object.assign(answers,current);
+    if (page < pages.length-1) { showPage(page+1); return; }
+    next.disabled = back.disabled = submitting = true;
+    next.textContent = "Saving…";
+    error.hidden = true;
+    try {
+      if (!testMode) {
+        const response = await fetch("/api/lead",{
+          method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({...attribution,...answers,meeting_commitment:"yes",consent:true,
+            ad_placement:attribution.placement,funnel_version:"ignite_popup_dec18"})
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.ok) throw new Error(result.error || "Could not save your information. Please try again.");
+      }
+      submitted = true;
+      showCalendar();
+    } catch (e) {
+      error.textContent = e.message || "Could not save your information. Please try again.";
+      error.hidden = false;
+    } finally {
+      next.disabled = back.disabled = submitting = false;
+      next.textContent = "See available times";
+    }
+  });
   let activeTrigger;
   document.querySelectorAll(".ignite-territory-button").forEach(trigger => trigger.addEventListener("click", () => {
     activeTrigger = trigger;
     if (!modal.open) {
       document.querySelectorAll(".ignite-testimonial-card video").forEach(video => video.pause());
-      if (!testMode && !frame.hasAttribute("src")) {
-        frame.src = widgetUrl.href;
-        frame.hidden = false;
-      }
       modal.showModal();
-      if (!testMode && typeof window.gtag === "function") {
-        window.gtag("event","booking_calendar_view",{booking_provider:"highlevel"});
-      }
     }
   }));
   modal.querySelector(".ignite-booking-dismiss").addEventListener("click", () => modal.close());
