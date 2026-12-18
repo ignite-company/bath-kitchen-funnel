@@ -977,7 +977,15 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 .hero .ignite-sales-hero h1#hero-heading.ignite-sales-headline{margin:0 auto!important;color:#d81d31!important;-webkit-text-fill-color:#d81d31!important;font-size:clamp(38px,8.9vw,86px)!important;font-weight:900;line-height:.99!important;letter-spacing:-.065em;text-wrap:balance}
 .hero .ignite-sales-subheadline{color:#000;margin:clamp(14px,2.4vw,24px) auto 0;max-width:690px;font-size:clamp(20px,4.55vw,36px);font-weight:800;line-height:1.12;letter-spacing:-.04em;text-wrap:balance}
 .hero .ignite-vsl-placeholder{width:min(100%,clamp(145px,24svh,205px));aspect-ratio:3/4;margin:clamp(12px,2vw,20px) auto 0;border-radius:14px;border:1px solid #e5e5e5;background:#f5f5f5;color:#555;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:650}
-.hero .ignite-vsl-placeholder-icon{display:grid;place-items:center;border-radius:50%;width:45px;height:45px;background:#fff;color:#222;border:1px solid #e3e3e3}
+.hero .ignite-vsl{position:relative;overflow:hidden;background:#141414}
+.hero .ignite-vsl video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;background:#141414}
+.hero .ignite-vsl-unmute{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;max-width:calc(100% - 12px);min-height:50px;padding:7px 10px;border:0;border-radius:9px;background:#be1025;color:#fff;text-align:center;text-decoration:none;line-height:1.2;font-family:inherit;box-shadow:0 3px 16px #0007}
+.hero .ignite-vsl-unmute:hover{background:#a60c1f}
+.hero .ignite-vsl-unmute:focus-visible{outline:2px solid white;outline-offset:3px}
+.hero .ignite-vsl-unmute svg{flex:none}
+.hero .ignite-vsl-unmute strong,.hero .ignite-vsl-unmute span span{display:block;font-size:12px}
+.hero .ignite-vsl-unmute span span{font-size:11px;margin-top:3px}
+.hero .ignite-vsl [hidden]{display:none!important}
 .hero .ignite-territory-button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin-top:clamp(12px,2vw,18px);padding:12px 34px;background:#ce1c31;color:#fff;border:1px solid transparent;border-radius:10px;font-size:clamp(17px,3.3vw,21px);font-weight:800}
 .hero .ignite-territory-button:hover{background:#ae1527}
 .hero .ignite-sales-proof{margin:12px auto 0;color:#666;font-size:clamp(11px,2.7vw,13px);font-weight:500;line-height:1.5;text-wrap:balance}
@@ -1070,9 +1078,15 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
  <div class="ignite-sales-hero">
    <h1 id="hero-heading" class="ignite-sales-headline">Remodeling Business Owners:</h1>
    <p class="ignite-sales-subheadline">Join a system that brings you projects consistently.</p>
-   <div class="ignite-vsl-placeholder" role="img" aria-label="Sales video placeholder">
-     <span class="ignite-vsl-placeholder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 4.8v14.4L20 12z"/></svg></span>
-     <span>VSL placeholder</span>
+   <div class="ignite-vsl-placeholder ignite-vsl" aria-label="Ignite Co. sales video">
+     <video id="ignite-vsl-video" autoplay muted playsinline loop preload="metadata" aria-label="Ignite Co. sales video">
+       <source src="https://files.leadconnectorhq.com/file/6b256bd4dd5f6a8bea566c71/estimate-vsl-1.mp4" type="video/mp4">
+     </video>
+     <button id="ignite-vsl-unmute" type="button" class="ignite-vsl-unmute">
+       <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5zm4 4c2 2 2 4 0 6m3-9c3 3 3 9 0 12"/></svg>
+       <span><strong>Your video is playing</strong><span>Press to unmute</span></span>
+     </button>
+     <a class="ignite-vsl-unmute" id="ignite-vsl-fallback" href="https://files.leadconnectorhq.com/file/6b256bd4dd5f6a8bea566c71/estimate-vsl-1.mp4" target="_blank" rel="noopener noreferrer" hidden>Open video</a>
    </div>
    <button type="button" class="ignite-territory-button" aria-haspopup="dialog" aria-controls="ignite-booking-dialog">Claim your territory</button>
    <p class="ignite-sales-proof"><span>5,000+ leads</span> <span aria-hidden="true">·</span> <span>$1M in projects value for clients</span> <span aria-hidden="true">·</span> <span>limited spots available</span></p>
@@ -1397,6 +1411,57 @@ function animateLogos(timestamp){
 }
 window.requestAnimationFrame(animateLogos);
 
+})();
+</script>
+<script id="ignite-preview-vsl-actions">
+(() => {
+  const video = document.getElementById("ignite-vsl-video");
+  const sound = document.getElementById("ignite-vsl-unmute");
+  const fallback = document.getElementById("ignite-vsl-fallback");
+  const label = sound.querySelector("strong");
+  const detail = sound.querySelector("span span");
+  let startingSound = false;
+  let soundEnabled = false;
+  const enableManualPlay = () => {
+    if (soundEnabled || startingSound) return;
+    label.textContent = "Play video";
+    detail.textContent = "Press for sound";
+  };
+  const mediaFailed = () => { sound.hidden = true; fallback.hidden = false; };
+  video.addEventListener("error",mediaFailed);
+  video.querySelector("source").addEventListener("error",mediaFailed);
+  video.addEventListener("playing", () => {
+    if (!startingSound && !soundEnabled && video.muted) {
+      label.textContent = "Your video is playing";
+      detail.textContent = "Press to unmute";
+    }
+  });
+  video.muted = true;
+  video.play().catch(enableManualPlay);
+  sound.addEventListener("click", async () => {
+    if (startingSound || soundEnabled) return;
+    startingSound = true;
+    try {
+      video.currentTime = 0;
+      video.muted = false;
+      video.loop = false;
+      await video.play();
+      soundEnabled = true;
+      video.controls = true;
+      sound.hidden = true;
+      video.focus({preventScroll:true});
+    } catch (error) {
+      video.muted = true;
+      video.loop = true;
+      if (video.error) mediaFailed();
+      else {
+        startingSound = false;
+        enableManualPlay();
+      }
+    } finally {
+      startingSound = false;
+    }
+  });
 })();
 </script>
 <script id="ignite-preview-testimonials-actions">
