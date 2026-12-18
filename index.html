@@ -1014,24 +1014,42 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 .ignite-booking-frame[hidden],.ignite-booking-test[hidden]{display:none}
 .ignite-booking-test{padding:24px;margin:0}
 html:has(.ignite-booking-dialog[open]){overflow:hidden}
-#ignite-booking-dialog:not([data-stage="calendar"]){width:min(570px,calc(100% - 20px));height:auto;max-height:calc(100dvh - 20px)}
-.ignite-popup-quiz{overflow:auto;padding:clamp(18px,4vw,30px);text-align:left;overscroll-behavior:contain}
+/* Compact quiz card; the booking iframe retains its original dimensions. */
+#ignite-booking-dialog[open]:not([data-stage="calendar"]){
+  inset:50% 0 auto;transform:translateY(-50%);margin:0 auto;
+  width:min(510px,calc(100% - 28px));height:auto;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);
+  max-block-size:calc(100dvh - 28px);border-radius:22px;
+  box-shadow:0 24px 72px #14141738;grid-template-rows:auto minmax(0,1fr);
+}
+#ignite-booking-dialog:not([data-stage="calendar"]) .ignite-booking-header{padding:9px 12px 9px 20px;border-bottom:1px solid #efedf0}
+#ignite-booking-dialog:not([data-stage="calendar"]) .ignite-booking-header h2{font-size:15px;letter-spacing:-.015em;font-weight:760}
+.ignite-popup-quiz{min-width:0;min-height:0;overflow:auto;padding:20px 22px 22px;text-align:left;overscroll-behavior:contain;scroll-padding:12px}
 .ignite-popup-quiz [hidden],.ignite-popup-quiz[hidden]{display:none!important}
-.ignite-popup-progress{color:#5b5b5b;font-size:.79rem;font-weight:700;margin-bottom:13px}
+.ignite-popup-progress{--quiz-progress:25%;display:flex;align-items:center;gap:12px;white-space:nowrap;color:#5d565d;font-size:12px;font-weight:740;margin-bottom:15px}
+.ignite-popup-quiz[data-step="2"] .ignite-popup-progress{--quiz-progress:50%}
+.ignite-popup-quiz[data-step="3"] .ignite-popup-progress{--quiz-progress:75%}
+.ignite-popup-quiz[data-step="4"] .ignite-popup-progress{--quiz-progress:100%}
+.ignite-popup-progress::after{content:"";flex:1;height:4px;border-radius:8px;background:linear-gradient(to right,#ce1c31 var(--quiz-progress),#ece8eb var(--quiz-progress))}
 .ignite-popup-quiz fieldset{border:0;padding:0;margin:0;min-width:0}
-.ignite-popup-quiz legend{font-size:clamp(20px,4.6vw,26px);font-weight:780;line-height:1.2;letter-spacing:-.025em;margin:0 0 15px;padding:0}
-.ignite-popup-choice,.ignite-popup-field input{border:1px solid #ddd;border-radius:12px;background:#fff;color:#171717;min-height:44px}
-.ignite-popup-choice{display:flex;align-items:center;gap:10px;padding:10px 13px;margin-bottom:8px;cursor:pointer;font-weight:650}
-.ignite-popup-choice:has(:checked){border-color:#ce1c31;background:#fff6f7}
+.ignite-popup-quiz legend{max-width:100%;font-size:clamp(20px,5vw,25px);font-weight:770;line-height:1.22;letter-spacing:-.034em;margin:0 0 15px;padding:0}
+.ignite-popup-choice,.ignite-popup-field input{border:1px solid #e1dce0;border-radius:11px;background:#fff;color:#171717;min-height:46px}
+.ignite-popup-choice{display:flex;align-items:center;gap:10px;padding:10px 13px;margin-bottom:7px;cursor:pointer;font-weight:650}
+.ignite-popup-choice:last-child{margin-bottom:0}
+.ignite-popup-choice:has(:checked){border-color:#ce1c31;background:#fff5f6}
+.ignite-popup-choice input{width:17px;height:17px;margin:0;flex:none}
 .ignite-popup-choice input,.ignite-popup-consent input{accent-color:#ce1c31}
-.ignite-popup-field{display:grid;gap:5px;margin-bottom:9px;font-size:13px;font-weight:700}
+.ignite-popup-field{display:grid;gap:5px;margin-bottom:9px;font-size:13px;font-weight:690}
 .ignite-popup-field input{padding:8px 12px;width:100%;font-size:16px;font-weight:450}
-.ignite-popup-consent{display:flex;align-items:flex-start;gap:7px;font-size:13px;line-height:1.4;margin-top:12px}
-.ignite-popup-buttons{display:flex;justify-content:space-between;gap:12px;margin-top:15px}
-.ignite-popup-next{margin-left:auto;background:#ce1c31;color:#fff;border:0;border-radius:10px;padding:10px 19px;font-weight:750;min-height:44px}
-.ignite-popup-back{border:0;background:none;color:#222;padding:10px 7px;min-height:44px}
+.ignite-popup-consent{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.4;margin-top:11px}
+.ignite-popup-buttons{display:flex;gap:10px;margin-top:15px}
+.ignite-popup-next{flex:1;background:#ce1c31;color:#fff;border:0;border-radius:11px;padding:10px 15px;font-weight:760;min-height:46px}
+.ignite-popup-back{border:1px solid #e1dce0;border-radius:11px;background:#fff;color:#222;padding:10px 14px;min-height:46px}
 .ignite-popup-error{color:#a8172a;font-size:14px;margin-top:9px}
-
+@media(max-width:480px){
+  #ignite-booking-dialog[open]:not([data-stage="calendar"]){width:calc(100% - 24px);border-radius:17px}
+  #ignite-booking-dialog:not([data-stage="calendar"]) .ignite-booking-header{padding-left:16px}
+  .ignite-popup-quiz{padding:16px}
+}
 @media(max-width:640px){.ignite-booking-dialog{width:calc(100% - 12px);height:calc(100dvh - 12px);border-radius:14px}}
 </style>
 <style id="ignite-preview-proof-stack">
@@ -1540,6 +1558,7 @@ window.requestAnimationFrame(animateLogos);
   let submitting = false;
   function showPage(index) {
     page = index;
+    quiz.dataset.step = String(index + 1);
     pages.forEach((panel,i) => { panel.hidden = panel.disabled = index !== i; });
     quiz.querySelector(".ignite-popup-progress").textContent = "Step " + (index+1) + " of " + pages.length;
     back.hidden = index === 0;
