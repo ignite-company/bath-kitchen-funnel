@@ -1008,6 +1008,19 @@ html:has(.ignite-quiz-dialog[open]){overflow:hidden}
 .ignite-proof-stack .ignite-proof-section,
 .ignite-proof-stack .ignite-companies{background:#fff!important;border:0!important;padding:0!important;margin:clamp(12px,2.5vw,24px) 0 0!important}
 </style>
+<style id="ignite-preview-territory-close">
+.ignite-territory-close{background:#fff;color:#000;text-align:center;padding:clamp(28px,6vw,68px) 0 clamp(42px,8vw,102px)}
+.ignite-territory-close h2,.ignite-territory-close h3{font-weight:900;letter-spacing:-.06em;line-height:1.02;text-wrap:balance;margin:0 auto}
+.ignite-territory-close h2{max-width:1030px;font-size:clamp(33px,7vw,76px)}
+.ignite-territory-close h2 span,.ignite-territory-close h3 em{color:#d81d31}
+.ignite-territory-copy{max-width:760px;margin:clamp(20px,4vw,38px) auto 0;color:#555;font-size:clamp(15px,2vw,19px);line-height:1.52}
+.ignite-territory-copy p{margin:0 0 9px}
+.ignite-territory-copy strong{color:#000}
+.ignite-territory-close h3{max-width:850px;font-size:clamp(28px,5.7vw,58px);margin-top:clamp(28px,6vw,64px)}
+.ignite-territory-close h3 em{display:block;margin-top:7px}
+.ignite-territory-close .ignite-territory-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:clamp(20px,4vw,34px);min-height:53px;padding:12px 24px;border:0;border-radius:10px;background:#ce1c31;color:#fff;font-weight:800;font-size:clamp(16px,3vw,20px)}
+.ignite-territory-close .ignite-territory-button:hover{background:#ae1527}
+</style>
 </head>
 <body>
 <!-- Meta Pixel noscript fallback -->
@@ -1209,17 +1222,23 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
   </div>
 </dialog>
 
-<section class="ignite-faq" id="faq"><div class="container ignite-faq-inner">
-<h2>A Few Things You <span class="ignite-red-flow">Might Be Wondering.</span></h2>
-<div class="ignite-faq-list">
-<details><summary>Is this just another advertising service?<span>+</span></summary><p>No. We look at how a potential customer finds your company, requests service, receives a quote, and becomes a booked job. Depending on your business, the system can include customer acquisition, a website or funnel, automated follow-up, CRM tracking, and appointment booking.</p></details>
-<details><summary>Does it work for my type of contracting business?<span>+</span></summary><p>Yes. We tailor the approach to the services you offer, the area you serve, your growth goals, and the way your team handles calls, inquiries, and quotes.</p></details>
-<details><summary>Do I need to replace my website or CRM?<span>+</span></summary><p>Not necessarily. We review what you already use and look for practical improvements. The recommended buildout is tailored to your company.</p></details>
-<details><summary>What happens after I answer the questions?<span>+</span></summary><p>You can share your details and choose a time for a free contractor growth call. Your call is booked only after you confirm a time on the calendar.</p></details>
-</div></div></section>
-<section class="ignite-finish"><div class="container"><div class="ignite-finish-eyebrow">GROW SMARTER WITH IGNITE</div><h2>Better Systems.<br><span class="ignite-red-flow">More Booked Jobs.</span></h2><p>You know how to deliver great work. Build a smarter way to win more customers and manage more jobs.</p><a class="ignite-white-cta" href="#top">Book My Free Review</a><div class="ignite-quiz-caption">APPLICATION SUBJECT TO QUALIFICATION AND WRITTEN GUARANTEE TERMS</div></div></section>
+<section class="ignite-territory-close" aria-labelledby="ignite-territory-close-title">
+  <div class="container">
+    <h2 id="ignite-territory-close-title">We can only accept <span>a handful of remodeling companies</span></h2>
+    <div class="ignite-territory-copy">
+      <p><strong>And honestly? That’s the best part.</strong></p>
+      <p>Most lead companies sell the same lead to multiple contractors and leave you to chase it down.</p>
+      <p><strong>We do the opposite.</strong></p>
+      <p>We pay for the ads, talk to the homeowners, and book qualified remodeling estimates on your calendar. We limit how many companies we can work with at once so we can give each territory the attention it needs.</p>
+      <p>We build around the jobs you want and the areas you actually serve.</p>
+      <p><strong>No monthly retainer. No separate ad budget.</strong> You pay for the estimate package you order.</p>
+      <p><strong>The catch?</strong> If your territory is already taken, we’ll tell you. It starts with an application and a real conversation.</p>
+    </div>
+    <h3>Tired of paying for leads that go nowhere? <em>This is what fixes it.</em></h3>
+    <button type="button" class="ignite-territory-button" aria-haspopup="dialog" aria-controls="ignite-quiz-dialog">Apply for Your Territory <span aria-hidden="true">→</span></button>
+  </div>
+</section>
 </main>
-<footer><div class="container foot"><strong>© Ignite Company</strong><div class="footer-privacy">Information submitted here is saved securely to help us respond to your inquiry. The guarantee applies to booked estimates. We don’t promise closed jobs or revenue.</div></div></footer>
 <script>
 (function(){
 'use strict';
@@ -1624,15 +1643,16 @@ window.requestAnimationFrame(animateLogos);
 <script id="ignite-preview-testimonials-actions">
 (() => {
   const modal = document.getElementById("ignite-quiz-dialog");
-  const trigger = document.querySelector(".ignite-territory-button");
-  trigger.addEventListener("click", () => {
+  let activeTrigger;
+  document.querySelectorAll(".ignite-territory-button").forEach(trigger => trigger.addEventListener("click", () => {
+    activeTrigger = trigger;
     if (!modal.open) {
       document.querySelectorAll(".ignite-testimonial-card video").forEach(video => video.pause());
       modal.showModal();
     }
-  });
+  }));
   modal.querySelector(".ignite-quiz-dismiss").addEventListener("click", () => modal.close());
-  modal.addEventListener("close", () => trigger.focus({preventScroll:true}));
+  modal.addEventListener("close", () => activeTrigger?.focus({preventScroll:true}));
   const cards = [...document.querySelectorAll(".ignite-testimonial-card")];
   cards.forEach(card => {
     const video = card.querySelector("video");
