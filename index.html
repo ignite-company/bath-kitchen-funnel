@@ -985,6 +985,21 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 #quiz-overlay{scroll-margin-top:18px}
 @media(max-width:430px){.hero .ignite-sales-hero{margin-top:10px}.hero .ignite-territory-button{padding-inline:26px}}
 </style>
+<style id="ignite-preview-testimonials">
+.ignite-video-testimonials{width:min(100%,710px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.7vw,14px);margin:0 auto clamp(24px,5vw,50px)}
+.ignite-testimonial-card{position:relative;aspect-ratio:9/16;border-radius:clamp(8px,1.8vw,14px);overflow:hidden;background:#171717}
+.ignite-testimonial-card video{display:block;width:100%;height:100%;object-fit:cover;background:#171717}
+.ignite-testimonial-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(42px,8.8vw,59px);height:clamp(42px,8.8vw,59px);border:0;border-radius:50%;background:#ce1c31;color:#fff;display:grid;place-items:center;box-shadow:0 3px 12px #0005}
+.ignite-testimonial-play:hover{background:#ae1527}
+.ignite-testimonial-play:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ignite-testimonial-card [hidden]{display:none!important}
+.ignite-testimonial-fallback{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#fff;color:#000;border-radius:6px;padding:4px 7px;text-align:center;font-size:11px;white-space:nowrap}
+.ignite-quiz-dialog{box-sizing:border-box;width:min(700px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:44px clamp(10px,3vw,24px) 18px;background:#fff;color:#000;border:1px solid #dedede;border-radius:18px;overflow:auto;overscroll-behavior:contain}
+.ignite-quiz-dialog::backdrop{background:#0009}
+.ignite-quiz-dialog:not([open]){display:none!important}
+.ignite-quiz-dismiss{position:absolute;top:6px;right:8px;display:grid;place-items:center;height:38px;width:38px;border:1px solid #ddd;border-radius:50%;background:#fff;color:#000;font-size:24px;line-height:1}
+html:has(.ignite-quiz-dialog[open]){overflow:hidden}
+</style>
 </head>
 <body>
 <!-- Meta Pixel noscript fallback -->
@@ -1032,9 +1047,28 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
      <span class="ignite-vsl-placeholder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 4.8v14.4L20 12z"/></svg></span>
      <span>VSL placeholder</span>
    </div>
-   <a class="ignite-territory-button" href="#quiz-overlay">Claim your territory</a>
+   <button type="button" class="ignite-territory-button" aria-haspopup="dialog" aria-controls="ignite-quiz-dialog">Claim your territory</button>
    <p class="ignite-sales-proof"><span>5,000+ leads</span> <span aria-hidden="true">·</span> <span>$1M in projects value for clients</span> <span aria-hidden="true">·</span> <span>limited spots available</span></p>
  </div>
+<div class="ignite-video-testimonials" role="group" aria-label="Client video testimonials">
+  <div class="ignite-testimonial-card">
+    <video playsinline preload="metadata" aria-label="Jeremy testimonial" src="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4#t=0.001"></video>
+    <button type="button" class="ignite-testimonial-play" aria-label="Play Jeremy's testimonial"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L20 12z"/></svg></button>
+    <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4" target="_blank" rel="noopener" hidden>Open video</a>
+  </div>
+  <div class="ignite-testimonial-card">
+    <video playsinline preload="metadata" aria-label="Ryan testimonial" src="https://files.leadconnectorhq.com/file/6b2554a7dd5f6a8bea52ee2e/ignite-ads-ryan-mac-1.mov#t=0.001"></video>
+    <button type="button" class="ignite-testimonial-play" aria-label="Play Ryan's testimonial"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L20 12z"/></svg></button>
+    <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b2554a7dd5f6a8bea52ee2e/ignite-ads-ryan-mac-1.mov" target="_blank" rel="noopener" hidden>Open video</a>
+  </div>
+  <div class="ignite-testimonial-card">
+    <video playsinline preload="metadata" aria-label="Gefrey testimonial" src="https://files.leadconnectorhq.com/file/6b255561a35c70a8c3a10734/gefrey-ignite-ads-1.mov#t=0.001"></video>
+    <button type="button" class="ignite-testimonial-play" aria-label="Play Gefrey's testimonial"><svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4L20 12z"/></svg></button>
+    <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b255561a35c70a8c3a10734/gefrey-ignite-ads-1.mov" target="_blank" rel="noopener" hidden>Open video</a>
+  </div>
+</div>
+<dialog class="ignite-quiz-dialog" id="ignite-quiz-dialog" aria-label="Claim your territory">
+  <button type="button" class="ignite-quiz-dismiss" aria-label="Close quiz" autofocus>×</button>
 <div class="quiz-overlay" id="quiz-overlay" data-step="1" role="group" aria-label="Growth call questions"><section class="section qualification"><div class="container"><div class="quiz" id="quiz">
 <div class="quiz-body">
 <div id="question-view"><h3 id="question" class="q-title" tabindex="-1">How many bathroom remodels are you doing now?</h3><p id="question-desc" class="q-desc" hidden></p><p class="quiz-inline-label" id="quiz-inline-label">Choose One <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-5-5 5 5 5-5"/></svg></p><div id="options" class="options"></div><p class="error" id="quiz-error" role="alert"></p><div class="quiz-actions"><button class="linkbtn" type="button" id="prev" disabled>← Back</button><span class="quiz-auto-note">Select an answer to continue</span></div></div>
@@ -1059,6 +1093,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 </div>
 </div></div>
 </div></section></div>
+</dialog>
 </div></section>
 <section class="ignite-proof-section" id="proof" aria-labelledby="ignite-proof-title">
   <div class="container">
@@ -1588,6 +1623,42 @@ function animateLogos(timestamp){
 }
 window.requestAnimationFrame(animateLogos);
 
+})();
+</script>
+<script id="ignite-preview-testimonials-actions">
+(() => {
+  const modal = document.getElementById("ignite-quiz-dialog");
+  const trigger = document.querySelector(".ignite-territory-button");
+  trigger.addEventListener("click", () => {
+    if (!modal.open) {
+      document.querySelectorAll(".ignite-testimonial-card video").forEach(video => video.pause());
+      modal.showModal();
+    }
+  });
+  modal.querySelector(".ignite-quiz-dismiss").addEventListener("click", () => modal.close());
+  modal.addEventListener("close", () => trigger.focus({preventScroll:true}));
+  const cards = [...document.querySelectorAll(".ignite-testimonial-card")];
+  cards.forEach(card => {
+    const video = card.querySelector("video");
+    const play = card.querySelector("button");
+    const fallback = card.querySelector("a");
+    const showFallback = () => { play.hidden = true; fallback.hidden = false; };
+    video.addEventListener("error", showFallback);
+    if (video.error) showFallback();
+    play.addEventListener("click", async () => {
+      video.controls = true;
+      try {
+        await video.play();
+        play.hidden = true;
+      } catch (_) {
+        video.controls = false;
+        showFallback();
+      }
+    });
+    video.addEventListener("play", () => {
+      cards.forEach(other => { if (other !== card) other.querySelector("video").pause(); });
+    });
+  });
 })();
 </script>
 </body></html>
