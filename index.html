@@ -1603,6 +1603,15 @@ window.requestAnimationFrame(animateLogos);
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.ok) throw new Error(result.error || "Could not save your information. Please try again.");
+        // Track only a real, successfully persisted application, not a button click or test-mode submission.
+        // Use the saved submission ID as the stable Meta event ID for downstream CAPI deduplication.
+        if (typeof result.submission_id === "string" && result.submission_id && typeof window.fbq === "function") {
+          try {
+            window.fbq("trackSingle", "1822916335803108", "Lead", {}, {eventID: result.submission_id});
+          } catch (trackingError) {
+            console.warn("Meta Lead tracking could not be queued.");
+          }
+        }
       }
       submitted = true;
       showCalendar();
