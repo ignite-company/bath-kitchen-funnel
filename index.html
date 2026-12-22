@@ -1004,12 +1004,15 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 .ignite-video-testimonials{width:min(100%,710px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.7vw,14px);margin:0 auto clamp(24px,5vw,50px)}
 .ignite-testimonial-card{position:relative;aspect-ratio:9/16;border-radius:clamp(8px,1.8vw,14px);overflow:hidden;background:#171717}
 .ignite-testimonial-card video{display:block;width:100%;height:100%;object-fit:cover;background:#171717}
-.ignite-testimonial-play{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:calc(100% - 14px);min-height:48px;padding:clamp(6px,1.4vw,12px) 5px;border:0;border-radius:clamp(6px,1.4vw,10px);background:#ce1c31;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 12px #0005;text-align:center;line-height:1.16;overflow-wrap:normal}
-.ignite-testimonial-play strong{font-size:clamp(11px,2.2vw,16px);font-weight:800}
-.ignite-testimonial-play span{font-size:clamp(9px,1.75vw,13px);font-weight:650}
-@media(max-width:430px){.ignite-testimonial-play{bottom:6%;width:calc(100% - 8px);padding:7px 3px;gap:3px}.ignite-testimonial-play strong{font-size:clamp(10px,2.8vw,13px)}.ignite-testimonial-play span{font-size:clamp(8.5px,2.5vw,11px)}}
-.ignite-testimonial-play:hover{background:#ae1527}
-.ignite-testimonial-play:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.ignite-testimonial-play{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:transparent;color:#fff;display:block;text-align:center;line-height:1.16;cursor:pointer}
+.ignite-testimonial-play-icon{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:clamp(38px,9vw,58px);height:clamp(38px,9vw,58px);display:grid;place-items:center;border-radius:50%;background:#ce1c31;box-shadow:0 3px 12px #0006}
+.ignite-testimonial-play-icon svg{width:44%;height:44%;margin-left:2px}
+.ignite-testimonial-label{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:calc(100% - 14px);min-height:48px;padding:clamp(6px,1.4vw,12px) 5px;border-radius:clamp(6px,1.4vw,10px);background:#ce1c31;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 12px #0005}
+.ignite-testimonial-label strong{font-size:clamp(11px,2.2vw,16px);font-weight:800}
+.ignite-testimonial-label span{font-size:clamp(9px,1.75vw,13px);font-weight:650}
+@media(max-width:430px){.ignite-testimonial-label{bottom:6%;width:calc(100% - 8px);padding:7px 3px;gap:3px}.ignite-testimonial-label strong{font-size:clamp(10px,2.8vw,13px)}.ignite-testimonial-label span{font-size:clamp(8.5px,2.5vw,11px)}}
+.ignite-testimonial-play:hover .ignite-testimonial-play-icon,.ignite-testimonial-play:hover .ignite-testimonial-label{background:#ae1527}
+.ignite-testimonial-play:focus-visible{outline:2px solid #fff;outline-offset:-4px}
 .ignite-testimonial-card [hidden]{display:none!important}
 .ignite-testimonial-fallback{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#fff;color:#000;border-radius:6px;padding:4px 7px;text-align:center;font-size:11px;white-space:nowrap}
 .ignite-booking-dialog{position:fixed;inset:0;box-sizing:border-box;width:min(790px,calc(100% - 24px));max-width:none;height:min(820px,calc(100dvh - 24px));max-height:none;margin:auto;padding:0;background:#fff;color:#171717;border:1px solid #dedede;border-radius:18px;overflow:hidden}
@@ -1208,17 +1211,17 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
 <div class="ignite-video-testimonials" role="group" aria-label="Client video testimonials">
   <div class="ignite-testimonial-card">
     <video playsinline preload="metadata" aria-label="Jeremy Pettit testimonial" src="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4#t=0.001"></video>
-    <button type="button" class="ignite-testimonial-play" aria-label="Play Jeremy Pettit's testimonial: $40,000 added in 90 days"><strong>Jeremy Pettit</strong><span>$40,000 added in 90 days</span></button>
+    <button type="button" class="ignite-testimonial-play" aria-label="Play Jeremy Pettit's testimonial: $40,000 added in 90 days"><span class="ignite-testimonial-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.8v14.4L20 12z"/></svg></span><span class="ignite-testimonial-label"><strong>Jeremy Pettit</strong><span>$40,000 added in 90 days</span></span></button>
     <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4" target="_blank" rel="noopener" hidden>Open video</a>
   </div>
   <div class="ignite-testimonial-card">
     <video playsinline preload="metadata" aria-label="Ryan Hiwat testimonial" src="https://files.leadconnectorhq.com/file/6b2554a7dd5f6a8bea52ee2e/ignite-ads-ryan-mac-1.mov#t=0.001"></video>
-    <button type="button" class="ignite-testimonial-play" aria-label="Play Ryan Hiwat's testimonial: $65,000 added in 90 days"><strong>Ryan Hiwat</strong><span>$65,000 added in 90 days</span></button>
+    <button type="button" class="ignite-testimonial-play" aria-label="Play Ryan Hiwat's testimonial: $65,000 added in 90 days"><span class="ignite-testimonial-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.8v14.4L20 12z"/></svg></span><span class="ignite-testimonial-label"><strong>Ryan Hiwat</strong><span>$65,000 added in 90 days</span></span></button>
     <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b2554a7dd5f6a8bea52ee2e/ignite-ads-ryan-mac-1.mov" target="_blank" rel="noopener" hidden>Open video</a>
   </div>
   <div class="ignite-testimonial-card">
     <video playsinline preload="metadata" aria-label="Jeffrey Hernandez testimonial" src="https://files.leadconnectorhq.com/file/6b255561a35c70a8c3a10734/gefrey-ignite-ads-1.mov#t=0.001"></video>
-    <button type="button" class="ignite-testimonial-play" aria-label="Play Jeffrey Hernandez's testimonial: $100,000 added in 120 days"><strong>Jeffrey Hernandez</strong><span>$100,000 added in 120 days</span></button>
+    <button type="button" class="ignite-testimonial-play" aria-label="Play Jeffrey Hernandez's testimonial: $100,000 added in 120 days"><span class="ignite-testimonial-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 4.8v14.4L20 12z"/></svg></span><span class="ignite-testimonial-label"><strong>Jeffrey Hernandez</strong><span>$100,000 added in 120 days</span></span></button>
     <a class="ignite-testimonial-fallback" href="https://files.leadconnectorhq.com/file/6b255561a35c70a8c3a10734/gefrey-ignite-ads-1.mov" target="_blank" rel="noopener" hidden>Open video</a>
   </div>
 </div>
