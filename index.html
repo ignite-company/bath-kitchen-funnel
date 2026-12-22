@@ -1179,7 +1179,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
     <p class="ignite-popup-error" role="alert" hidden></p>
     <div class="ignite-popup-buttons">
       <button class="ignite-popup-back" type="button" hidden>Back</button>
-      <button class="ignite-popup-next" type="submit">Continue</button>
+      <button class="ignite-popup-next" type="submit" hidden>Continue</button>
     </div>
   </form>
   <section class="ignite-not-fit" hidden>
@@ -1604,7 +1604,7 @@ window.requestAnimationFrame(animateLogos);
     quiz.dataset.step = String(index + 1);
     pages.forEach((panel,i) => { panel.hidden = panel.disabled = index !== i; });
     quiz.querySelector(".ignite-popup-progress").textContent = "Step " + (index+1) + " of " + pages.length;
-    back.hidden = index === 0 || index === 3 && !!session;
+    back.hidden = index === 0 || index === 2 && !!session;
     next.hidden = pages[index].hasAttribute("data-auto-advance");
     next.textContent = index === pages.length-1 ? "See available times" : "Continue";
     if (index > 0) pages[index].querySelector("legend")?.focus?.();
