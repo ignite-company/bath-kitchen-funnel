@@ -963,6 +963,11 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 <style id="ignite-preview-availability">
 .ignite-availability{margin:0;width:100%;min-height:40px;padding:12px 10px;display:flex;align-items:center;justify-content:center;gap:8px;background:#000;color:#fff;text-align:center;font-size:clamp(11px,3.3vw,15px);font-weight:750;line-height:1.35;letter-spacing:.025em}
 .ignite-availability time{white-space:nowrap}
+.ignite-availability > span:last-child{white-space:nowrap}
+@media(max-width:600px){
+ .ignite-availability{min-height:32px;padding:7px 6px;gap:5px;font-size:clamp(8px,2.55vw,13px);line-height:1.15;letter-spacing:0}
+ .ignite-availability .ignite-availability-dot{flex-basis:6px;width:6px;height:6px}
+}
 .ignite-availability-date:not([hidden]){display:inline}
 .ignite-availability-dot{display:block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#36e76e;animation:ignite-availability-pulse 1.8s ease-out infinite}
 @keyframes ignite-availability-pulse{0%{box-shadow:0 0 0 0 rgba(54,231,110,.58)}75%,100%{box-shadow:0 0 0 7px rgba(54,231,110,0)}}
