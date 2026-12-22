@@ -55,7 +55,7 @@ module.exports = async function handler(req,res) {
   const isPopupFlow = data.funnel_version === 'ignite_popup_dec18';
   const isQualifiedPopup = isPopupFlow && data.quiz_revision === 'qualified_v2';
   const popupRevenue = isQualifiedPopup
-    ? {'10k_25k':'$10k - $25k','25k_50k':'$25k - $50k','50k_plus':'$50k+'}
+    ? {under_10k:'Under $10k','10k_25k':'$10k - $25k','25k_50k':'$25k - $50k','50k_plus':'$50k+'}
     : {under_10k:'Under $10k','10k_20k':'$10k - $20k','30k_50k':'$30k - 50k','50k_plus':'$50k+'};
   const popupTrades = {remodeling:'Remodeling',masonry_hardscaping:'Masonry',roofing:'Roofing',hvac:'HVAC',mechanical_trades:'Plumbing/Electrical'};
   const popupUrgency = {ready_now:'Right now',within_30_days:'Within 30 days',just_exploring:'Just looking'};
@@ -76,6 +76,7 @@ module.exports = async function handler(req,res) {
   if(isQualifiedPopup) {
     const complete = data.application_stage === 'complete';
     if(!isChoice(popupTrades,data.main_trade) || !isChoice(popupRevenue,data.monthly_revenue_band)) return send(res,400,{error:'This business is not currently eligible for the program.'});
+    if(data.monthly_revenue_band === 'under_10k' ? data.investment_ready !== 'yes' : data.investment_ready != null) return send(res,400,{error:'Please confirm your readiness to invest before continuing.'});
     if(!['contact_captured','complete'].includes(data.application_stage) || (complete && (!isChoice(popupUrgency,data.project_urgency) || data.meeting_commitment !== 'yes' || !data.submission_id || !data.edit_token))) return send(res,400,{error:'Please complete the qualification questions.'});
     if(!complete && (data.meeting_commitment != null || (data.project_urgency != null && !isChoice(popupUrgency,data.project_urgency)))) return send(res,400,{error:'Invalid qualification answers'});
     if(['monthly_revenue','capacity','readiness','biggest_gap','biggest_gaps','monthly_inquiries','project_type'].some(key=>data[key]!=null)) return send(res,400,{error:'Invalid qualification answers'});
@@ -172,6 +173,7 @@ module.exports = async function handler(req,res) {
       quiz_revision:'qualified_v2',
       main_trade:data.main_trade,
       monthly_revenue_band:data.monthly_revenue_band,
+      investment_ready:data.monthly_revenue_band === 'under_10k' ? data.investment_ready : null,
       project_urgency:data.project_urgency??null,
       meeting_commitment:data.meeting_commitment??null,
       application_stage:data.application_stage
@@ -239,7 +241,7 @@ module.exports = async function handler(req,res) {
         ...(isBathroomOffer?{monthly_bathroom_remodels:payload.monthly_bathroom_remodels,monthly_bathroom_remodels_text:bathroomAnswers.remodels[payload.monthly_bathroom_remodels]}:{}),
         ...(isBathroomProjectValue?{average_project_value:payload.average_project_value,average_project_value_text:bathroomAnswers.projectValue[payload.average_project_value]}:{}),
         consent: true,
-        ...(isQualifiedPopup ? {main_trade_text:popupTrades[data.main_trade],project_urgency_text:popupUrgency[data.project_urgency]??null} : {}),
+        ...(isQualifiedPopup ? {main_trade_text:popupTrades[data.main_trade],project_urgency_text:popupUrgency[data.project_urgency]??null,investment_ready_text:data.investment_ready==='yes'?'Yes, ready to invest $1,500–$2,000 per month':null} : {}),
         ...(isPopupFlow ? {...payload.popup_qualification, monthly_revenue_text:popupRevenue[data.monthly_revenue_band], utm_content:limited(data.utm_content,100)||null, campaign_id:adId(data.campaign_id)} : {}),
         ...(isTerritoryFlow ? {service_zip: payload.service_area, qualification_status: payload.monthly_revenue === 'under_20k' ? 'under_20k_review' : '20k_plus'} : {}),
         source: ['service_business_v2','service_business_v3','service_business_oct26'].includes(data.funnel_version) ? 'Ignite Service Business Funnel' : (['kitchens','bathrooms','both'].includes(payload.project_type) ? 'Ignite Kitchen & Bath Funnel' : 'Ignite Home Services Funnel'),

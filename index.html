@@ -1049,6 +1049,8 @@ html:has(.ignite-booking-dialog[open]){overflow:hidden}
 .ignite-popup-progress::after{content:"";flex:1;height:4px;border-radius:8px;background:linear-gradient(to right,#ce1c31 var(--quiz-progress),#ece8eb var(--quiz-progress))}
 .ignite-popup-quiz fieldset{border:0;padding:0;margin:0;min-width:0}
 .ignite-popup-quiz legend:focus{outline:none}
+.ignite-investment-copy{font-size:14px;line-height:1.5;margin:0 0 12px;color:#373137}
+.ignite-investment-copy strong{font-weight:750;color:#171717}
 .ignite-popup-quiz legend{max-width:100%;font-size:clamp(20px,5vw,25px);font-weight:770;line-height:1.22;letter-spacing:-.034em;margin:0 0 15px;padding:0}
 .ignite-popup-choice,.ignite-popup-field input{border:1px solid #e1dce0;border-radius:11px;background:#fff;color:#171717;min-height:46px}
 .ignite-popup-choice{display:flex;align-items:center;gap:10px;padding:10px 13px;margin-bottom:7px;cursor:pointer;font-weight:650}
@@ -1171,6 +1173,13 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="10k_25k" required>$10k - $25k</label>
       <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="25k_50k" required>$25k - $50k</label>
       <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="50k_plus" required>$50k+</label>
+    </fieldset>
+    <fieldset data-quiz-page data-auto-advance hidden disabled>
+      <legend tabindex="-1">Are we the right fit?</legend>
+      <p class="ignite-investment-copy">Our program is designed for contractors who are ready to invest $1,500–$2,000 per month to grow their business.</p>
+      <p class="ignite-investment-copy"><strong>Are you comfortable making that investment right now?</strong></p>
+      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="yes" required>Yes, I'm ready to invest</label>
+      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="no" required>Not right now</label>
     </fieldset>
     <fieldset data-quiz-page data-auto-advance hidden disabled>
       <legend tabindex="-1">How soon are you looking to add more projects?</legend>
@@ -1589,7 +1598,13 @@ window.requestAnimationFrame(animateLogos);
   const answer = quiz.elements.meeting_commitment;
   const attribution = Object.fromEntries(widgetUrl.searchParams);
   const answers = {};
-  let page = 0;
+  const TRADE=0, REVENUE=1, INVESTMENT=2, URGENCY=3, CONTACT=4, COMMITMENT=5;
+  function activePages() {
+    return answers.monthly_revenue_band === "under_10k"
+      ? [TRADE,REVENUE,INVESTMENT,URGENCY,CONTACT,COMMITMENT]
+      : [TRADE,REVENUE,URGENCY,CONTACT,COMMITMENT];
+  }
+  let page = TRADE;
   let submitted = false;
   let submitting = false;
   let advancing = false;
@@ -1620,12 +1635,16 @@ window.requestAnimationFrame(animateLogos);
     page = index;
     pages[index].querySelectorAll('input[type="radio"]').forEach(input => { input.checked = false; });
     pages.forEach(panel => panel.querySelectorAll(".is-picking").forEach(choice => choice.classList.remove("is-picking")));
-    quiz.dataset.step = String(index + 1);
+    const path = activePages();
+    const step = path.indexOf(index) + 1;
+    quiz.dataset.step = String(step);
     pages.forEach((panel,i) => { panel.hidden = panel.disabled = index !== i; });
-    quiz.querySelector(".ignite-popup-progress").textContent = "Step " + (index+1) + " of " + pages.length;
-    back.hidden = index === 0 || index === 3 && !!session;
+    const progress = quiz.querySelector(".ignite-popup-progress");
+    progress.textContent = "Step " + step + " of " + path.length;
+    progress.style.setProperty("--quiz-progress", (step/path.length*100) + "%");
+    back.hidden = index === TRADE || index === CONTACT && !!session;
     next.hidden = pages[index].hasAttribute("data-auto-advance");
-    next.textContent = index === pages.length-1 ? "See available times" : "Continue";
+    next.textContent = index === COMMITMENT ? "See available times" : "Continue";
     if (index > 0) pages[index].querySelector("legend")?.focus?.();
     error.hidden = true;
     quiz.scrollTop = 0;
@@ -1642,7 +1661,11 @@ window.requestAnimationFrame(animateLogos);
     frame.hidden = false;
     if (typeof window.gtag === "function") window.gtag("event","booking_calendar_view",{booking_provider:"highlevel"});
   }
-  back.addEventListener("click", () => { if (!submitting && !advancing && page > 0) showPage(page-1); });
+  back.addEventListener("click", () => {
+    if (submitting || advancing || page === TRADE || page === CONTACT && session) return;
+    const path = activePages();
+    showPage(path[path.indexOf(page)-1]);
+  });
   function cancelAdvance() {
     clearTimeout(advanceTimer);
     advanceTimer = null;
@@ -1697,24 +1720,33 @@ window.requestAnimationFrame(animateLogos);
     event.preventDefault();
     if (submitting || submitted || advancing) return;
     const current = Object.fromEntries(new FormData(quiz));
-    if (page === 4 && current.meeting_commitment.trim().toLowerCase() !== "yes") {
+    if (page === COMMITMENT && current.meeting_commitment.trim().toLowerCase() !== "yes") {
       answer.setCustomValidity("Please type Yes to continue.");
       answer.reportValidity();
       return;
     }
     Object.assign(answers,current);
-    if (page === 0 && answers.main_trade === "other_service") {
+    if (page === TRADE && answers.main_trade === "other_service") {
       showNotFit("We currently specialize in remodeling and the listed contractor trades. Thank you for considering us.");
       return;
     }
-    if (page === 1 && answers.monthly_revenue_band === "under_10k") {
-      showNotFit("Our program is best suited to established companies generating at least $10,000 per month. We would love to hear from you when your business reaches that stage.");
+    if (page === REVENUE) {
+      delete answers.investment_ready;
+      showPage(answers.monthly_revenue_band === "under_10k" ? INVESTMENT : URGENCY);
       return;
     }
-    if (page !== 3 && page !== 4) { showPage(page+1); return; }
-    const isContact = page === 3;
-    const contactSignature = JSON.stringify([answers.main_trade,answers.monthly_revenue_band,answers.project_urgency,answers.name,answers.business_name,answers.phone,answers.email]);
-    if (isContact && session && savedContact === contactSignature) { showPage(4); return; }
+    if (page === INVESTMENT && answers.investment_ready !== "yes") {
+      showNotFit("Thank you for your interest in Ignite Co. We'd love to hear from you when you're ready to invest in growing your business.");
+      return;
+    }
+    if (page !== CONTACT && page !== COMMITMENT) {
+      const path = activePages();
+      showPage(path[path.indexOf(page)+1]);
+      return;
+    }
+    const isContact = page === CONTACT;
+    const contactSignature = JSON.stringify([answers.main_trade,answers.monthly_revenue_band,answers.investment_ready,answers.project_urgency,answers.name,answers.business_name,answers.phone,answers.email]);
+    if (isContact && session && savedContact === contactSignature) { showPage(COMMITMENT); return; }
     next.disabled = back.disabled = submitting = true;
     next.textContent = "Saving…";
     error.hidden = true;
@@ -1722,7 +1754,7 @@ window.requestAnimationFrame(animateLogos);
       session = await saveLead(isContact ? "contact_captured" : "complete");
       if (isContact) {
         savedContact = contactSignature;
-        showPage(4);
+        showPage(COMMITMENT);
       } else {
         submitted = true;
         showCalendar();
@@ -1732,7 +1764,7 @@ window.requestAnimationFrame(animateLogos);
       error.hidden = false;
     } finally {
       next.disabled = back.disabled = submitting = false;
-      next.textContent = page === 4 ? "See available times" : "Continue";
+      next.textContent = page === COMMITMENT ? "See available times" : "Continue";
     }
   });
   let activeTrigger;
