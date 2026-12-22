@@ -1025,10 +1025,16 @@ html:has(.ignite-booking-dialog[open]){overflow:hidden}
 #ignite-booking-dialog:not([data-stage="calendar"]) .ignite-booking-header h2{font-size:15px;letter-spacing:-.015em;font-weight:760}
 .ignite-popup-quiz{min-width:0;min-height:0;overflow:auto;padding:20px 22px 22px;text-align:left;overscroll-behavior:contain;scroll-padding:12px}
 .ignite-popup-quiz [hidden],.ignite-popup-quiz[hidden]{display:none!important}
-.ignite-popup-progress{--quiz-progress:25%;display:flex;align-items:center;gap:12px;white-space:nowrap;color:#5d565d;font-size:12px;font-weight:740;margin-bottom:15px}
-.ignite-popup-quiz[data-step="2"] .ignite-popup-progress{--quiz-progress:50%}
-.ignite-popup-quiz[data-step="3"] .ignite-popup-progress{--quiz-progress:75%}
-.ignite-popup-quiz[data-step="4"] .ignite-popup-progress{--quiz-progress:100%}
+.ignite-popup-progress{--quiz-progress:20%;display:flex;align-items:center;gap:12px;white-space:nowrap;color:#5d565d;font-size:12px;font-weight:740;margin-bottom:15px}
+.ignite-popup-quiz[data-step="2"] .ignite-popup-progress{--quiz-progress:40%}
+.ignite-popup-quiz[data-step="3"] .ignite-popup-progress{--quiz-progress:60%}
+.ignite-popup-quiz[data-step="4"] .ignite-popup-progress{--quiz-progress:80%}
+.ignite-popup-quiz[data-step="5"] .ignite-popup-progress{--quiz-progress:100%}
+.ignite-not-fit{padding:24px;text-align:left;overflow:auto}
+.ignite-not-fit[hidden]{display:none!important}
+.ignite-not-fit h3{font-size:24px;margin-bottom:12px}
+.ignite-not-fit p{margin-bottom:20px}
+.ignite-not-fit-close{width:100%}
 .ignite-popup-progress::after{content:"";flex:1;height:4px;border-radius:8px;background:linear-gradient(to right,#ce1c31 var(--quiz-progress),#ece8eb var(--quiz-progress))}
 .ignite-popup-quiz fieldset{border:0;padding:0;margin:0;min-width:0}
 .ignite-popup-quiz legend{max-width:100%;font-size:clamp(20px,5vw,25px);font-weight:770;line-height:1.22;letter-spacing:-.034em;margin:0 0 15px;padding:0}
@@ -1134,22 +1140,22 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
     <button type="button" class="ignite-booking-dismiss" aria-label="Close booking" autofocus>×</button>
   </header>
   <form id="ignite-popup-quiz" class="ignite-popup-quiz">
-    <div class="ignite-popup-progress" aria-live="polite">Step 1 of 4</div>
-    <fieldset data-quiz-page>
-      <legend>Are you currently able to attend qualified estimates &amp; take on more work?</legend>
-      <label class="ignite-popup-choice"><input name="available_for_estimates" type="radio" value="yes" required>Yes</label>
-      <label class="ignite-popup-choice"><input name="available_for_estimates" type="radio" value="no" required>No</label>
+    <div class="ignite-popup-progress" aria-live="polite">Step 1 of 5</div>
+    <fieldset data-quiz-page data-auto-advance>
+      <legend>What's your main trade?</legend>
+      <label class="ignite-popup-choice"><input name="main_trade" type="radio" value="remodeling" required>Remodeling</label>
+      <label class="ignite-popup-choice"><input name="main_trade" type="radio" value="masonry_hardscaping" required>Masonry</label>
+      <label class="ignite-popup-choice"><input name="main_trade" type="radio" value="roofing" required>Roofing</label>
+      <label class="ignite-popup-choice"><input name="main_trade" type="radio" value="hvac" required>HVAC</label>
+      <label class="ignite-popup-choice"><input name="main_trade" type="radio" value="mechanical_trades" required>Plumbing/Electrical</label>
+      <label class="ignite-popup-choice"><input name="main_trade" type="radio" value="other_service" required>Other</label>
     </fieldset>
-    <fieldset data-quiz-page hidden disabled>
+    <fieldset data-quiz-page data-auto-advance hidden disabled>
       <legend>How much revenue are you currently producing per month?</legend>
       <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="under_10k" required>Under $10k</label>
-      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="10k_20k" required>$10k - $20k</label>
-      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="30k_50k" required>$30k - 50k</label>
+      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="10k_25k" required>$10k - $25k</label>
+      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="25k_50k" required>$25k - $50k</label>
       <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="50k_plus" required>$50k+</label>
-    </fieldset>
-    <fieldset data-quiz-page hidden disabled>
-      <legend>Please type in "Yes" if you are 100% going to be joining the online meeting you're about to schedule.</legend>
-      <label class="ignite-popup-field"><span>Your answer</span><input name="meeting_commitment" placeholder="Enter your text" required maxlength="20"></label>
     </fieldset>
     <fieldset data-quiz-page hidden disabled>
       <legend>Where can we reach you?</legend>
@@ -1159,6 +1165,16 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       <label class="ignite-popup-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label>
       <label class="ignite-popup-consent"><input name="consent" type="checkbox" required> I agree Ignite Co. can contact me about this request.</label>
     </fieldset>
+    <fieldset data-quiz-page hidden disabled>
+      <legend>How soon are you looking to add more projects?</legend>
+      <label class="ignite-popup-choice"><input name="project_urgency" type="radio" value="ready_now" required>Right now</label>
+      <label class="ignite-popup-choice"><input name="project_urgency" type="radio" value="within_30_days" required>Within 30 days</label>
+      <label class="ignite-popup-choice"><input name="project_urgency" type="radio" value="just_exploring" required>Just looking</label>
+    </fieldset>
+    <fieldset data-quiz-page hidden disabled>
+      <legend>Please type in "Yes" if you are 100% going to be joining the online meeting you're about to schedule.</legend>
+      <label class="ignite-popup-field"><span>Your answer</span><input name="meeting_commitment" placeholder="Enter your text" required maxlength="20" autocomplete="off"></label>
+    </fieldset>
     <input name="other_field" type="text" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="ignite-popup-error" role="alert" hidden></p>
     <div class="ignite-popup-buttons">
@@ -1166,6 +1182,11 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       <button class="ignite-popup-next" type="submit">Continue</button>
     </div>
   </form>
+  <section class="ignite-not-fit" hidden>
+    <h3>We may not be the right fit yet.</h3>
+    <p id="ignite-not-fit-message">Thank you for your interest in Ignite Co.</p>
+    <button type="button" class="ignite-popup-next ignite-not-fit-close">Close</button>
+  </section>
   <iframe id="ignite-booking-frame" class="ignite-booking-frame" title="Ignite Co. appointment form and available times" data-src="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" hidden></iframe>
   <p class="ignite-booking-test" hidden>The calendar is disabled in test mode. No information is submitted.</p>
 </dialog>
@@ -1556,13 +1577,37 @@ window.requestAnimationFrame(animateLogos);
   let page = 0;
   let submitted = false;
   let submitting = false;
+  let session = null;
+  let savedContact = "";
+  const notFit = modal.querySelector(".ignite-not-fit");
+  const heading = modal.querySelector("h2");
+  function showNotFit(message) {
+    modal.dataset.stage = "not-fit";
+    heading.textContent = "Thank you for your interest";
+    quiz.hidden = true;
+    notFit.querySelector("p").textContent = message;
+    notFit.hidden = false;
+    notFit.querySelector("button").focus();
+  }
+  function resetNotFit() {
+    modal.removeAttribute("data-stage");
+    heading.textContent = "Claim your territory";
+    notFit.hidden = true;
+    quiz.hidden = false;
+    quiz.reset();
+    Object.keys(answers).forEach(key => delete answers[key]);
+    showPage(0);
+  }
+  notFit.querySelector("button").addEventListener("click", () => modal.close());
   function showPage(index) {
     page = index;
     quiz.dataset.step = String(index + 1);
     pages.forEach((panel,i) => { panel.hidden = panel.disabled = index !== i; });
     quiz.querySelector(".ignite-popup-progress").textContent = "Step " + (index+1) + " of " + pages.length;
-    back.hidden = index === 0;
+    back.hidden = index === 0 || index === 3 && !!session;
+    next.hidden = pages[index].hasAttribute("data-auto-advance");
     next.textContent = index === pages.length-1 ? "See available times" : "Continue";
+    if (index > 0) pages[index].querySelector("legend")?.focus?.();
     error.hidden = true;
     quiz.scrollTop = 0;
   }
@@ -1579,48 +1624,72 @@ window.requestAnimationFrame(animateLogos);
     if (typeof window.gtag === "function") window.gtag("event","booking_calendar_view",{booking_provider:"highlevel"});
   }
   back.addEventListener("click", () => { if (!submitting && page > 0) showPage(page-1); });
+  // Keep the answer selected when navigating back; clicking it again advances.
+  pages.filter(panel => panel.hasAttribute("data-auto-advance")).forEach(panel => {
+    panel.addEventListener("click", event => {
+      if (event.target.matches('input[type="radio"]') && !submitting && !panel.disabled) quiz.requestSubmit();
+    });
+    panel.addEventListener("change", event => {
+      if (event.target.matches('input[type="radio"]') && !submitting && !panel.disabled) quiz.requestSubmit();
+    });
+  });
   answer.addEventListener("input", () => answer.setCustomValidity(""));
+  async function saveLead(stage) {
+    if (testMode) return {submission_id:"test",edit_token:"test"};
+    const response = await fetch("/api/lead",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...attribution,...answers,...(session||{}),application_stage:stage,
+        meeting_commitment:stage === "complete" ? "yes" : null,consent:true,
+        ad_placement:attribution.placement,funnel_version:"ignite_popup_dec18",quiz_revision:"qualified_v2"})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok || !result.submission_id || !result.edit_token) throw new Error(result.error || "Could not save your information. Please try again.");
+    if (!session && typeof window.fbq === "function") {
+      try { window.fbq("trackSingle","1822916335803108","Lead",{}, {eventID:result.submission_id}); }
+      catch (_) { console.warn("Meta Lead tracking could not be queued."); }
+    }
+    return {submission_id:result.submission_id,edit_token:result.edit_token};
+  }
   quiz.addEventListener("submit", async event => {
     event.preventDefault();
     if (submitting || submitted) return;
     const current = Object.fromEntries(new FormData(quiz));
-    if (page === 2 && current.meeting_commitment.trim().toLowerCase() !== "yes") {
-      answer.setCustomValidity('Please type Yes to continue.');
+    if (page === 4 && current.meeting_commitment.trim().toLowerCase() !== "yes") {
+      answer.setCustomValidity("Please type Yes to continue.");
       answer.reportValidity();
       return;
     }
     Object.assign(answers,current);
-    if (page < pages.length-1) { showPage(page+1); return; }
+    if (page === 0 && answers.main_trade === "other_service") {
+      showNotFit("We currently specialize in remodeling and the listed contractor trades. Thank you for considering us.");
+      return;
+    }
+    if (page === 1 && answers.monthly_revenue_band === "under_10k") {
+      showNotFit("Our program is best suited to established companies generating at least $10,000 per month. We would love to hear from you when your business reaches that stage.");
+      return;
+    }
+    if (page !== 2 && page !== 4) { showPage(page+1); return; }
+    const isContact = page === 2;
+    const contactSignature = JSON.stringify([answers.main_trade,answers.monthly_revenue_band,answers.name,answers.business_name,answers.phone,answers.email]);
+    if (isContact && session && savedContact === contactSignature) { showPage(3); return; }
     next.disabled = back.disabled = submitting = true;
     next.textContent = "Saving…";
     error.hidden = true;
     try {
-      if (!testMode) {
-        const response = await fetch("/api/lead",{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({...attribution,...answers,meeting_commitment:"yes",consent:true,
-            ad_placement:attribution.placement,funnel_version:"ignite_popup_dec18"})
-        });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || !result.ok) throw new Error(result.error || "Could not save your information. Please try again.");
-        // Track only a real, successfully persisted application, not a button click or test-mode submission.
-        // Use the saved submission ID as the stable Meta event ID for downstream CAPI deduplication.
-        if (typeof result.submission_id === "string" && result.submission_id && typeof window.fbq === "function") {
-          try {
-            window.fbq("trackSingle", "1822916335803108", "Lead", {}, {eventID: result.submission_id});
-          } catch (trackingError) {
-            console.warn("Meta Lead tracking could not be queued.");
-          }
-        }
+      session = await saveLead(isContact ? "contact_captured" : "complete");
+      if (isContact) {
+        savedContact = contactSignature;
+        showPage(3);
+      } else {
+        submitted = true;
+        showCalendar();
       }
-      submitted = true;
-      showCalendar();
     } catch (e) {
       error.textContent = e.message || "Could not save your information. Please try again.";
       error.hidden = false;
     } finally {
       next.disabled = back.disabled = submitting = false;
-      next.textContent = "See available times";
+      next.textContent = page === 4 ? "See available times" : "Continue";
     }
   });
   let activeTrigger;
@@ -1637,7 +1706,10 @@ window.requestAnimationFrame(animateLogos);
     const box = modal.getBoundingClientRect();
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) modal.close();
   });
-  modal.addEventListener("close", () => activeTrigger?.focus({preventScroll:true}));
+  modal.addEventListener("close", () => {
+    if (modal.dataset.stage === "not-fit") resetNotFit();
+    activeTrigger?.focus({preventScroll:true});
+  });
   const cards = [...document.querySelectorAll(".ignite-testimonial-card")];
   cards.forEach(card => {
     const video = card.querySelector("video");
