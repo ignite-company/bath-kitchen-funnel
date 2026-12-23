@@ -57,7 +57,7 @@ module.exports = async function handler(req,res) {
   const popupRevenue = isQualifiedPopup
     ? {under_10k:'Under $10k','10k_25k':'$10k - $25k','25k_50k':'$25k - $50k','50k_plus':'$50k+'}
     : {under_10k:'Under $10k','10k_20k':'$10k - $20k','30k_50k':'$30k - 50k','50k_plus':'$50k+'};
-  const popupTrades = {remodeling:'Remodeling',masonry_hardscaping:'Masonry',roofing:'Roofing',hvac:'HVAC',mechanical_trades:'Plumbing/Electrical'};
+  const popupTrades = {remodeling:'Remodeling',junk_removal:'Junk Removal / Demo',masonry_hardscaping:'Masonry',roofing:'Roofing',hvac:'HVAC',mechanical_trades:'Plumbing/Electrical'};
   const popupUrgency = {ready_now:'Right now',within_30_days:'Within 30 days',just_exploring:'Just looking'};
   const isOctoberFlow = data.funnel_version === 'service_business_oct26';
   const isTerritoryFlow = data.funnel_version === 'territory_booking_v1';
