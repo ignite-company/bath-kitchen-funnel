@@ -1057,6 +1057,8 @@ html:has(.ignite-booking-dialog[open]){overflow:hidden}
 .ignite-investment-copy strong{font-weight:750;color:#171717}
 .ignite-investment-copy.ignite-investment-emphasis{font-size:16px;font-weight:750;color:#171717}
 .ignite-popup-quiz legend{max-width:100%;font-size:clamp(20px,5vw,25px);font-weight:770;line-height:1.22;letter-spacing:-.034em;margin:0 0 15px;padding:0}
+.ignite-popup-quiz legend.ignite-investment-heading{font-size:18px;font-weight:400;letter-spacing:0;margin-bottom:12px;color:#373137}
+.ignite-investment-copy.ignite-investment-question{font-size:17px;line-height:1.4}
 .ignite-popup-choice,.ignite-popup-field input{border:1px solid #e1dce0;border-radius:11px;background:#fff;color:#171717;min-height:46px}
 .ignite-popup-choice{display:flex;align-items:center;gap:10px;padding:10px 13px;margin-bottom:7px;cursor:pointer;font-weight:650}
 .ignite-popup-choice:last-child{margin-bottom:0}
@@ -1182,9 +1184,9 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="50k_plus" required>$50k+</label>
     </fieldset>
     <fieldset data-quiz-page data-auto-advance hidden disabled>
-      <legend tabindex="-1">Are we the right fit?</legend>
+      <legend class="ignite-investment-heading" tabindex="-1">Are we the right fit?</legend>
       <p class="ignite-investment-copy ignite-investment-emphasis">Our program is designed for contractors who are ready to invest $1,500–$2,000 per month to grow their business.</p>
-      <p class="ignite-investment-copy"><strong>Are you comfortable making that investment right now?</strong></p>
+      <p class="ignite-investment-copy ignite-investment-question"><strong>Are you comfortable making that investment right now?</strong></p>
       <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="yes" required>Yes, I'm ready to invest</label>
       <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="no" required>Not right now</label>
     </fieldset>
