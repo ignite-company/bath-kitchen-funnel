@@ -1025,7 +1025,12 @@ input::placeholder,textarea::placeholder{color:#000;opacity:.62}
 .ignite-booking-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 18px;border-bottom:1px solid #ededed}
 .ignite-booking-header h2{margin:0;color:#171717;font-size:clamp(16px,3.5vw,20px);line-height:1.25;letter-spacing:-.02em}
 .ignite-booking-dismiss{display:grid;place-items:center;height:44px;width:44px;flex:none;border:1px solid #ddd;border-radius:50%;background:#fff;color:#171717;font-size:25px;line-height:1}
-.ignite-booking-frame{display:block;width:100%;height:100%;border:0;background:#fff}
+.ignite-booking-dialog[data-stage="calendar"][open]{grid-template-rows:auto auto minmax(0,1fr)}
+.ignite-booking-help{padding:9px 14px;border-bottom:1px solid #ededed;text-align:center;font-size:13px;line-height:1.4;margin:0;color:#333;background:#fafafa}
+.ignite-booking-help a{color:#111;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.ignite-booking-help[hidden],.ignite-booking-scroll[hidden]{display:none}
+.ignite-booking-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ignite-booking-frame{display:block;width:100%;height:100%;min-height:680px;border:0;background:#fff}
 .ignite-booking-frame[hidden],.ignite-booking-test[hidden]{display:none}
 .ignite-booking-test{padding:24px;margin:0}
 html:has(.ignite-booking-dialog[open]){overflow:hidden}
@@ -1220,7 +1225,10 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
     <p id="ignite-not-fit-message">Thank you for your interest in Ignite Co.</p>
     <button type="button" class="ignite-popup-next ignite-not-fit-close">Close</button>
   </section>
-  <iframe id="ignite-booking-frame" class="ignite-booking-frame" title="Ignite Co. appointment form and available times" data-src="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" hidden></iframe>
+  <p class="ignite-booking-help" hidden>Trouble loading the calendar? <a id="ignite-calendar-direct" href="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50">Open the booking page directly.</a></p>
+  <div class="ignite-booking-scroll" hidden>
+    <iframe id="SmqZP8xY90P4YKenFu50_1798481079179" class="ignite-booking-frame" title="Ignite Co. appointment form and available times" data-src="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50" allow="payment" scrolling="no" hidden></iframe>
+  </div>
   <p class="ignite-booking-test" hidden>The calendar is disabled in test mode. No information is submitted.</p>
 </dialog>
 </div></section>
@@ -1591,7 +1599,10 @@ window.requestAnimationFrame(animateLogos);
 <script id="ignite-preview-testimonials-actions">
 (() => {
   const modal = document.getElementById("ignite-booking-dialog");
-  const frame = document.getElementById("ignite-booking-frame");
+  const frame = modal.querySelector(".ignite-booking-frame");
+  const calendarHelp = modal.querySelector(".ignite-booking-help");
+  const calendarScroll = modal.querySelector(".ignite-booking-scroll");
+  const calendarDirect = document.getElementById("ignite-calendar-direct");
   const query = new URLSearchParams(location.search);
   const testMode = query.get('ignite_test') === '1';
   const widgetUrl = new URL(frame.dataset.src);
@@ -1666,8 +1677,17 @@ window.requestAnimationFrame(animateLogos);
       modal.querySelector(".ignite-booking-test").hidden = false;
       return;
     }
-    frame.src = widgetUrl.href;
+    calendarDirect.href = widgetUrl.href;
+    calendarHelp.hidden = false;
+    calendarScroll.hidden = false;
     frame.hidden = false;
+    frame.src = widgetUrl.href;
+    // Load HighLevel's official embed helper only once the calendar is displayed.
+    const embed = document.createElement("script");
+    embed.src = "https://link.msgsndr.com/js/form_embed.js";
+    embed.type = "text/javascript";
+    embed.async = true;
+    document.body.appendChild(embed);
     if (typeof window.gtag === "function") window.gtag("event","booking_calendar_view",{booking_provider:"highlevel"});
   }
   back.addEventListener("click", () => {
