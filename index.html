@@ -1109,6 +1109,13 @@ html:has(.ignite-booking-dialog[open]){overflow:hidden}
 .ignite-territory-close .ignite-territory-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:clamp(20px,4vw,34px);min-height:53px;padding:12px 24px;border:0;border-radius:10px;background:#ce1c31;color:#fff;font-weight:800;font-size:clamp(16px,3vw,20px)}
 .ignite-territory-close .ignite-territory-button:hover{background:#ae1527}
 </style>
+<style>
+.ignite-investment-banner{background:#fff4f5;border:1px solid #f2c5cc;border-radius:10px;padding:13px 14px;margin-bottom:15px;color:#222}
+.ignite-investment-banner>strong{display:block;color:#be1025;font-size:12px;font-weight:850;letter-spacing:.06em;margin-bottom:6px}
+.ignite-investment-banner p{font-size:15px;line-height:1.5;margin:0}
+.ignite-popup-quiz legend.ignite-investment-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ignite-partner-field small{font-size:12px;color:#555;font-weight:450;line-height:1.4}
+</style>
 </head>
 <body>
 <!-- Meta Pixel noscript fallback -->
@@ -1188,14 +1195,8 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="under_10k" required>Under $10k</label>
       <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="10k_25k" required>$10k - $25k</label>
       <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="25k_50k" required>$25k - $50k</label>
-      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="50k_plus" required>$50k+</label>
-    </fieldset>
-    <fieldset data-quiz-page data-auto-advance hidden disabled>
-      <legend class="ignite-investment-heading" tabindex="-1">Are we the right fit?</legend>
-      <p class="ignite-investment-copy ignite-investment-emphasis">Our program is designed for contractors who are ready to invest $1,500–$2,000 per month to grow their business.</p>
-      <p class="ignite-investment-copy ignite-investment-question"><strong>Are you comfortable making that investment right now?</strong></p>
-      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="yes" required>Yes, I'm ready to invest</label>
-      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="no" required>Not right now</label>
+      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="50k_100k" required>$50k - $100k</label>
+      <label class="ignite-popup-choice"><input name="monthly_revenue_band" type="radio" value="100k_plus" required>$100k+</label>
     </fieldset>
     <fieldset data-quiz-page data-auto-advance hidden disabled>
       <legend tabindex="-1">How soon are you looking to add more projects?</legend>
@@ -1203,17 +1204,22 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       <label class="ignite-popup-choice"><input name="project_urgency" type="radio" value="within_30_days" required>Within 30 days</label>
       <label class="ignite-popup-choice"><input name="project_urgency" type="radio" value="just_exploring" required>Just looking</label>
     </fieldset>
+    <fieldset data-quiz-page data-auto-advance hidden disabled>
+      <legend class="ignite-investment-heading" tabindex="-1">Our program</legend>
+      <div class="ignite-investment-banner"><strong>IMPORTANT: OUR PROGRAM</strong><p>Our partnerships start at <b>$997 per month plus advertising.</b> Most businesses should plan for a total monthly investment of approximately <b>$1,600 to $2,500</b> depending on their market and goals.</p></div>
+      <p class="ignite-investment-copy ignite-investment-question"><strong>Are you prepared to make this investment?</strong></p>
+      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="yes" required>Yes, I'm ready if we're a good fit</label>
+      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="partner_approval" required>Yes, but I need my business partner's approval</label>
+      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="no" required>Not at this time</label>
+    </fieldset>
     <fieldset data-quiz-page hidden disabled>
       <legend tabindex="-1">Where can we reach you?</legend>
       <label class="ignite-popup-field"><span>Full Name</span><input name="name" autocomplete="name" required maxlength="160"></label>
       <label class="ignite-popup-field"><span>Company Name</span><input name="business_name" autocomplete="organization" required minlength="2" maxlength="150"></label>
       <label class="ignite-popup-field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
       <label class="ignite-popup-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+      <label class="ignite-popup-field ignite-partner-field" hidden><span>Business partner’s email</span><input name="partner_email" type="email" autocomplete="off" maxlength="200" disabled><small>Provide their email with their permission so we can invite them to the call.</small></label>
       <label class="ignite-popup-consent"><input name="consent" type="checkbox" required> I agree Ignite Co. can contact me about this request.</label>
-    </fieldset>
-    <fieldset data-quiz-page hidden disabled>
-      <legend tabindex="-1">Please type in "Yes" if you are 100% going to be joining the online meeting you're about to schedule.</legend>
-      <label class="ignite-popup-field"><span>Your answer</span><input name="meeting_commitment" placeholder="Enter your text" required maxlength="20" autocomplete="off"></label>
     </fieldset>
     <input name="other_field" type="text" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="ignite-popup-error" role="alert" hidden></p>
@@ -1223,7 +1229,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
     </div>
   </form>
   <section class="ignite-not-fit" hidden>
-    <h3>We may not be the right fit yet.</h3>
+    <h3>Let’s stay connected.</h3>
     <p id="ignite-not-fit-message">Thank you for your interest in Ignite Co.</p>
     <button type="button" class="ignite-popup-next ignite-not-fit-close">Close</button>
   </section>
@@ -1617,22 +1623,19 @@ window.requestAnimationFrame(animateLogos);
   const next = quiz.querySelector(".ignite-popup-next");
   const back = quiz.querySelector(".ignite-popup-back");
   const error = quiz.querySelector(".ignite-popup-error");
-  const answer = quiz.elements.meeting_commitment;
+  const partnerField = quiz.querySelector(".ignite-partner-field");
+  const partnerEmail = quiz.elements.partner_email;
   const attribution = Object.fromEntries(widgetUrl.searchParams);
   const answers = {};
-  const TRADE=0, REVENUE=1, INVESTMENT=2, URGENCY=3, CONTACT=4, COMMITMENT=5;
-  function activePages() {
-    return answers.monthly_revenue_band === "under_10k"
-      ? [TRADE,REVENUE,INVESTMENT,URGENCY,CONTACT,COMMITMENT]
-      : [TRADE,REVENUE,URGENCY,CONTACT,COMMITMENT];
-  }
+  const TRADE=0, REVENUE=1, URGENCY=2, INVESTMENT=3, CONTACT=4;
+  function activePages() { return [TRADE,REVENUE,URGENCY,INVESTMENT,CONTACT]; }
   let page = TRADE;
   let submitted = false;
   let submitting = false;
   let advancing = false;
   let advanceTimer = null;
   let session = null;
-  let savedContact = "";
+
   const notFit = modal.querySelector(".ignite-not-fit");
   const heading = modal.querySelector("h2");
   function showNotFit(message) {
@@ -1666,7 +1669,11 @@ window.requestAnimationFrame(animateLogos);
     progress.style.setProperty("--quiz-progress", (step/path.length*100) + "%");
     back.hidden = index === TRADE || index === CONTACT && !!session;
     next.hidden = pages[index].hasAttribute("data-auto-advance");
-    next.textContent = index === COMMITMENT ? "See available times" : "Continue";
+    next.textContent = index === CONTACT ? "See available times" : "Continue";
+    const wantsPartner = index === CONTACT && answers.investment_ready === "partner_approval";
+    partnerField.hidden = partnerEmail.disabled = !wantsPartner;
+    partnerEmail.required = wantsPartner;
+    if (!wantsPartner && index === CONTACT) { partnerEmail.value = ""; delete answers.partner_email; }
     if (index > 0) pages[index].querySelector("legend")?.focus?.();
     error.hidden = true;
     quiz.scrollTop = 0;
@@ -1730,14 +1737,14 @@ window.requestAnimationFrame(animateLogos);
     panel.addEventListener("click", choose);
     panel.addEventListener("change", choose);
   });
-  answer.addEventListener("input", () => answer.setCustomValidity(""));
+
   async function saveLead(stage) {
     if (testMode) return {submission_id:"test",edit_token:"test"};
     const response = await fetch("/api/lead",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({...attribution,...answers,...(session||{}),application_stage:stage,
-        meeting_commitment:stage === "complete" ? "yes" : null,consent:true,
-        ad_placement:attribution.placement,funnel_version:"ignite_popup_dec18",quiz_revision:"qualified_v2"})
+        meeting_commitment:null,consent:true,
+        ad_placement:attribution.placement,funnel_version:"ignite_popup_dec18",quiz_revision:"qualified_v3"})
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok || !result.submission_id || !result.edit_token) throw new Error(result.error || "Could not save your information. Please try again.");
@@ -1751,47 +1758,30 @@ window.requestAnimationFrame(animateLogos);
     event.preventDefault();
     if (submitting || submitted || advancing) return;
     const current = Object.fromEntries(new FormData(quiz));
-    if (page === COMMITMENT && current.meeting_commitment.trim().toLowerCase() !== "yes") {
-      answer.setCustomValidity("Please type Yes to continue.");
-      answer.reportValidity();
-      return;
-    }
     Object.assign(answers,current);
-    if (page === REVENUE) {
-      delete answers.investment_ready;
-      showPage(answers.monthly_revenue_band === "under_10k" ? INVESTMENT : URGENCY);
+    if (page === INVESTMENT && answers.investment_ready === "no") {
+      showNotFit("We’d be happy to share more information about our program whenever you’re ready to explore your options.");
       return;
     }
-    if (page === INVESTMENT && answers.investment_ready !== "yes") {
-      showNotFit("Thank you for your interest in Ignite Co. We'd love to hear from you when you're ready to invest in growing your business.");
-      return;
-    }
-    if (page !== CONTACT && page !== COMMITMENT) {
+    if (page !== CONTACT) {
       const path = activePages();
       showPage(path[path.indexOf(page)+1]);
       return;
     }
-    const isContact = page === CONTACT;
-    const contactSignature = JSON.stringify([answers.main_trade,answers.monthly_revenue_band,answers.investment_ready,answers.project_urgency,answers.name,answers.business_name,answers.phone,answers.email]);
-    if (isContact && session && savedContact === contactSignature) { showPage(COMMITMENT); return; }
+    if (answers.investment_ready !== "partner_approval") delete answers.partner_email;
     next.disabled = back.disabled = submitting = true;
     next.textContent = "Saving…";
     error.hidden = true;
     try {
-      session = await saveLead(isContact ? "contact_captured" : "complete");
-      if (isContact) {
-        savedContact = contactSignature;
-        showPage(COMMITMENT);
-      } else {
-        submitted = true;
-        showCalendar();
-      }
+      session = await saveLead("complete");
+      submitted = true;
+      showCalendar();
     } catch (e) {
       error.textContent = e.message || "Could not save your information. Please try again.";
       error.hidden = false;
     } finally {
       next.disabled = back.disabled = submitting = false;
-      next.textContent = page === COMMITMENT ? "See available times" : "Continue";
+      next.textContent = "See available times";
     }
   });
   let activeTrigger;
