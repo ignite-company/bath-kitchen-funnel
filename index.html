@@ -1231,7 +1231,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
     </div>
   </form>
   <section class="ignite-not-fit" hidden>
-    <h3>Let’s stay connected.</h3>
+    <h3>We don't seem like a good fit.</h3>
     <p id="ignite-not-fit-message">Thank you for your interest in Ignite Co.</p>
     <button type="button" class="ignite-popup-next ignite-not-fit-close">Close</button>
   </section>
@@ -1752,7 +1752,7 @@ window.requestAnimationFrame(animateLogos);
     const current = Object.fromEntries(new FormData(quiz));
     Object.assign(answers,current);
     if (page === INVESTMENT && answers.investment_ready === "no") {
-      showNotFit("We’ll send some more information about our program so you can review it until you’re ready.");
+      showNotFit("Thank you for your interest in Ignite Co. If your circumstances change, you're welcome to apply again.");
       return;
     }
     if (page !== CONTACT) {
