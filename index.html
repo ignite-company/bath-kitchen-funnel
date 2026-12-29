@@ -1219,11 +1219,10 @@ html:has(.ignite-booking-dialog[open]){overflow:hidden}
     <p id="ignite-not-fit-message">We’ll provide more information about our program so you can evaluate the opportunity when you’re ready.</p>
     <button type="button" class="ignite-popup-next ignite-not-fit-close">Close</button>
   </section>
-  <p class="ignite-booking-help" hidden>Trouble loading the calendar? <a id="ignite-calendar-direct" href="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50">Open the booking page directly.</a></p>
+  <p class="ignite-booking-help" hidden>Preview uses the live booking calendar. Please don’t confirm a test appointment. <a id="ignite-calendar-direct" href="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50" target="_blank" rel="noopener">Open calendar directly.</a></p>
   <div class="ignite-booking-scroll" hidden>
     <iframe id="SmqZP8xY90P4YKenFu50_1798481079179" class="ignite-booking-frame" title="Ignite Co. appointment form and available times" data-src="https://api.leadconnectorhq.com/widget/booking/SmqZP8xY90P4YKenFu50" allow="payment" scrolling="no" hidden></iframe>
   </div>
-  <section class="ignite-booking-test" hidden><h3>Choose a time for your growth assessment</h3><p>This is the preview calendar step. No appointments, contact details, or partner invitations are sent from this preview.</p><button type="button" class="ignite-popup-next ignite-preview-restart">Start over</button></section>
 </dialog>
 </div></section>
 <section class="ignite-proof-stack" aria-labelledby="ignite-testimonial-heading">
@@ -1599,7 +1598,10 @@ window.requestAnimationFrame(animateLogos);
   const back = quiz.querySelector(".ignite-popup-back");
   const error = quiz.querySelector(".ignite-popup-error");
   const notFit = modal.querySelector(".ignite-not-fit");
-  const calendar = modal.querySelector(".ignite-booking-test");
+  const frame = modal.querySelector(".ignite-booking-frame");
+  const calendarHelp = modal.querySelector(".ignite-booking-help");
+  const calendarScroll = modal.querySelector(".ignite-booking-scroll");
+  let embedLoaded = false;
   const heading = modal.querySelector("h2");
   const answers = {};
   const TRADE=0, REVENUE=1, OBSTACLE=2, URGENCY=3, CONTACT=4, INVESTMENT=5, DECISION=6, PARTNER=7;
@@ -1637,7 +1639,9 @@ window.requestAnimationFrame(animateLogos);
     cancelAdvance();
     modal.removeAttribute("data-stage");
     heading.textContent = "Contractor Growth Assessment";
-    notFit.hidden = calendar.hidden = true;
+    notFit.hidden = true;
+    frame.hidden = calendarHelp.hidden = calendarScroll.hidden = true;
+    frame.removeAttribute("src");
     quiz.hidden = false;
     quiz.reset();
     Object.keys(answers).forEach(key=>delete answers[key]);
@@ -1653,11 +1657,18 @@ window.requestAnimationFrame(animateLogos);
     modal.dataset.stage = "calendar";
     heading.textContent = "Pick a time to talk";
     quiz.hidden = true;
-    calendar.hidden = false;
-    calendar.querySelector("button").focus();
+    calendarHelp.hidden = calendarScroll.hidden = frame.hidden = false;
+    frame.src = frame.dataset.src;
+    if (!embedLoaded) {
+      const embed = document.createElement("script");
+      embed.src = "https://link.msgsndr.com/js/form_embed.js";
+      embed.async = true;
+      document.body.appendChild(embed);
+      embedLoaded = true;
+    }
+    modal.querySelector(".ignite-booking-dismiss").focus();
   }
   notFit.querySelector("button").addEventListener("click",()=>modal.close());
-  calendar.querySelector("button").addEventListener("click",resetAssessment);
   back.addEventListener("click",()=>{
     if(advancing || page===TRADE) return;
     const path=activePages();
