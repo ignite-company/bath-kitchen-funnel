@@ -1505,6 +1505,116 @@ window.requestAnimationFrame(animateLogos);
 
 })();
 </script>
+<script id="ignite-engagement-analytics">
+(() => {
+  'use strict';
+  const testMode = new URLSearchParams(location.search).get('ignite_test') === '1';
+  const vsl = document.getElementById('ignite-vsl-video');
+  const modal = document.getElementById('ignite-booking-dialog');
+  const unmute = document.getElementById('ignite-vsl-unmute');
+  const ctas = [...document.querySelectorAll('.ignite-territory-button')];
+  const stats = {version:1,vsl_impression:false,vsl_clicked:false,muted_watch_seconds:0,sound_watch_seconds:0,vsl_ended:false,cta_click_count:0,first_cta_location:null,last_cta_location:null,testimonials_clicked:[]};
+  const coverage = new Set(), milestones = new Set();
+  let visible = false, previous = null, lastSummary = '';
+  function event(name, params={}) {
+    if (testMode || typeof window.gtag !== 'function') return;
+    try { window.gtag('event',name,params); } catch (_) {}
+  }
+  function duration() { return vsl && Number.isFinite(vsl.duration) && vsl.duration > 0 ? vsl.duration : 0; }
+  function snapshot() {
+    const d=duration();
+    return {...stats,muted_watch_seconds:Math.round(stats.muted_watch_seconds),sound_watch_seconds:Math.round(stats.sound_watch_seconds),vsl_duration_seconds:Math.round(d),sound_watch_percent:d?Math.min(100,Math.round(coverage.size/d*100)):0,testimonials_clicked:[...stats.testimonials_clicked]};
+  }
+  function geometricVisibility() {
+    if(!vsl) return false;
+    const r=vsl.getBoundingClientRect();
+    const area=r.width*r.height;
+    const shown=Math.max(0,Math.min(r.right,innerWidth)-Math.max(0,r.left))*Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(0,r.top));
+    return area>0 && shown/area>=0.5;
+  }
+  function impression() {
+    if (!stats.vsl_impression && visible && document.visibilityState==='visible' && !modal?.open) {
+      stats.vsl_impression=true;event('vsl_impression');
+    }
+  }
+  function watchSummary(reason) {
+    const current=snapshot();
+    const signature=JSON.stringify(current);
+    if (!current.vsl_impression || signature===lastSummary) return;
+    lastSummary=signature;
+    event('vsl_watch_summary',{reason,sound_watch_seconds:current.sound_watch_seconds,muted_watch_seconds:current.muted_watch_seconds,sound_watch_percent:current.sound_watch_percent,video_duration:current.vsl_duration_seconds,transport_type:'beacon'});
+  }
+  function sample() {
+    if(!vsl) return;
+    const now=performance.now(), media=vsl.currentTime;
+    visible=geometricVisibility();
+    impression();
+    const active=visible && document.visibilityState==='visible' && !modal?.open && !vsl.paused && !vsl.ended && !vsl.seeking && vsl.readyState>=2;
+    if(!active || !Number.isFinite(media)) { previous=null; return; }
+    const withSound=stats.vsl_clicked && !vsl.muted && vsl.volume>0;
+    if(previous && previous.sound===withSound) {
+      const elapsed=(now-previous.now)/1000, advance=media-previous.media, rate=Math.max(.25,vsl.playbackRate||1);
+      if(elapsed>0 && elapsed<=1.5 && advance>0 && advance<=elapsed*rate+.35) {
+        const seconds=Math.min(elapsed,advance/rate);
+        const key=withSound?'sound_watch_seconds':'muted_watch_seconds';
+        stats[key]+=seconds;
+        if(withSound) {
+          for(let i=Math.floor(previous.media);i<Math.ceil(media);i++) if(i>=0 && i<14400) coverage.add(i);
+          const current=snapshot();
+          for(const threshold of [5,15,30,60,90,120,180,300]) {
+            if(stats.sound_watch_seconds>=threshold && !milestones.has('s'+threshold)) {
+              milestones.add('s'+threshold);
+              event('vsl_watch_milestone',{watch_seconds:threshold,sound_watch_percent:current.sound_watch_percent});
+            }
+          }
+          for(const percent of [25,50,75,90,100]) {
+            if(current.sound_watch_percent>=percent && !milestones.has('p'+percent)) {
+              milestones.add('p'+percent);event('vsl_progress',{video_percent:percent,watch_seconds:current.sound_watch_seconds});
+            }
+          }
+        }
+      }
+    }
+    previous={now,media,sound:withSound};
+  }
+  if(vsl) {
+    visible=geometricVisibility();
+    impression();
+    setInterval(sample,250);
+    for(const name of ['seeking','seeked','pause','playing','waiting','volumechange','ratechange']) vsl.addEventListener(name,()=>{previous=null;});
+    vsl.addEventListener('ended',()=>{
+      previous=null;
+      if(stats.vsl_clicked && !vsl.muted){stats.vsl_ended=true;event('vsl_end_reached',{sound_watch_seconds:snapshot().sound_watch_seconds,sound_watch_percent:snapshot().sound_watch_percent});watchSummary('video_end');}
+    });
+    unmute?.addEventListener('click',()=>{
+      if (!stats.vsl_clicked) {stats.vsl_clicked=true;event('vsl_unmute_click',{muted_watch_seconds:Math.round(stats.muted_watch_seconds)});}
+      previous=null;
+    },true);
+    document.getElementById('ignite-vsl-fallback')?.addEventListener('click',()=>event('vsl_external_open'));
+  }
+  ctas.forEach(btn=>btn.addEventListener('click',()=>{
+    const location=btn.closest('.hero')?'hero':'bottom';
+    stats.cta_click_count++;
+    if(!stats.first_cta_location) stats.first_cta_location=location;
+    stats.last_cta_location=location;
+    const current=snapshot();
+    event('cta_click',{cta_location:location,cta_text:'Claim your territory',sound_watch_seconds:current.sound_watch_seconds,sound_watch_percent:current.sound_watch_percent});
+    watchSummary('cta_click');previous=null;
+  },true));
+  [...document.querySelectorAll('.ignite-testimonial-card')].forEach((card,i)=>{
+    const name=['ryan','jeremy','jeffrey'][i];
+    if(!name) return;
+    card.querySelector('button')?.addEventListener('click',()=>{
+      if(!stats.testimonials_clicked.includes(name))stats.testimonials_clicked.push(name);
+      event('testimonial_click',{testimonial:name});
+    },true);
+  });
+  document.addEventListener('visibilitychange',()=>{previous=null;if(document.visibilityState==='hidden')watchSummary('page_hidden');});
+  window.addEventListener('pagehide',()=>watchSummary('page_exit'));
+  // Snapshot is used only for a consented application, never sent to GA as contact information.
+  window.igniteEngagement = {snapshot,event};
+})();
+</script>
 <script id="ignite-preview-vsl-actions">
 (() => {
   const video = document.getElementById("ignite-vsl-video");
@@ -1591,6 +1701,7 @@ window.requestAnimationFrame(animateLogos);
   const notFit = modal.querySelector(".ignite-not-fit");
   const heading = modal.querySelector("h2");
   function showNotFit(message) {
+    window.igniteEngagement?.event("quiz_not_fit");
     modal.dataset.stage = "not-fit";
     heading.textContent = "Thank you for your interest";
     quiz.hidden = true;
@@ -1610,6 +1721,7 @@ window.requestAnimationFrame(animateLogos);
   notFit.querySelector("button").addEventListener("click", () => modal.close());
   function showPage(index) {
     page = index;
+    if (modal.open) window.igniteEngagement?.event("quiz_step_view",{step_number:index+1,step_name:["trade","revenue","urgency","investment","contact"][index]});
     if (index === INVESTMENT) {
       const price = '$297';
       quiz.querySelector('[data-investment-price]').textContent = `Our service is a ${price} investment per month`;
@@ -1654,7 +1766,7 @@ window.requestAnimationFrame(animateLogos);
     embed.type = "text/javascript";
     embed.async = true;
     document.body.appendChild(embed);
-    if (typeof window.gtag === "function") window.gtag("event","booking_calendar_view",{booking_provider:"highlevel"});
+    window.igniteEngagement?.event("booking_calendar_view",{booking_provider:"highlevel"});
   }
   back.addEventListener("click", () => {
     if (submitting || advancing || page === TRADE || page === CONTACT && session) return;
@@ -1700,7 +1812,7 @@ window.requestAnimationFrame(animateLogos);
     const response = await fetch("/api/lead",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({...attribution,...answers,...(session||{}),application_stage:stage,
-        meeting_commitment:null,consent:true,
+        meeting_commitment:null,consent:true,engagement:window.igniteEngagement?.snapshot(),
         ad_placement:attribution.placement,funnel_version:"ignite_popup_dec18",quiz_revision:"qualified_v3"})
     });
     const result = await response.json().catch(() => ({}));
@@ -1732,6 +1844,7 @@ window.requestAnimationFrame(animateLogos);
     try {
       session = await saveLead("complete");
       submitted = true;
+      window.igniteEngagement?.event("quiz_completed");
       showCalendar();
     } catch (e) {
       error.textContent = e.message || "Could not save your information. Please try again.";
@@ -1747,6 +1860,7 @@ window.requestAnimationFrame(animateLogos);
     if (!modal.open) {
       document.querySelectorAll(".ignite-testimonial-card video").forEach(video => video.pause());
       modal.showModal();
+      if (!modal.dataset.stage) window.igniteEngagement?.event("quiz_step_view",{step_number:page+1,step_name:["trade","revenue","urgency","investment","contact"][page]});
     }
   }));
   modal.querySelector(".ignite-booking-dismiss").addEventListener("click", () => modal.close());
@@ -1756,6 +1870,7 @@ window.requestAnimationFrame(animateLogos);
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) modal.close();
   });
   modal.addEventListener("close", () => {
+    window.igniteEngagement?.event("quiz_closed",{step_number:page+1,stage:modal.dataset.stage||"quiz"});
     if (advancing) {
       cancelAdvance();
       pages[page].querySelectorAll('input[type="radio"]').forEach(input => { input.checked = false; });
