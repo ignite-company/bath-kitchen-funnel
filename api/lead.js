@@ -30,6 +30,28 @@ function limited(value, max) {
 function validText(value, max, min=1) {
   return typeof value === 'string' && value.trim().length >= min && value.trim().length <= max;
 }
+
+function normalizeEngagement(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input) || input.version !== 1) return null;
+  const bounded = (value, max) => typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(0, Math.round(value))) : 0;
+  const locations = new Set(['hero','bottom']);
+  const testimonials = ['ryan','jeremy','jeffrey'];
+  return {
+    version:1,
+    vsl_impression:input.vsl_impression === true,
+    vsl_clicked:input.vsl_clicked === true,
+    muted_watch_seconds:bounded(input.muted_watch_seconds,14400),
+    sound_watch_seconds:bounded(input.sound_watch_seconds,14400),
+    vsl_duration_seconds:bounded(input.vsl_duration_seconds,14400),
+    sound_watch_percent:bounded(input.sound_watch_percent,100),
+    vsl_ended:input.vsl_ended === true,
+    cta_click_count:bounded(input.cta_click_count,100),
+    first_cta_location:locations.has(input.first_cta_location)?input.first_cta_location:null,
+    last_cta_location:locations.has(input.last_cta_location)?input.last_cta_location:null,
+    testimonials_clicked:Array.isArray(input.testimonials_clicked)?testimonials.filter(name=>input.testimonials_clicked.includes(name)):[]
+  };
+}
+
 function send(res,status,result) {
   res.status(status).setHeader('Cache-Control','no-store');
   return res.json(result);
@@ -168,6 +190,7 @@ module.exports = async function handler(req,res) {
     adset_id:adId(data.adset_id),
     ad_placement:typeof data.ad_placement==='string' && /^[\w-]{1,100}$/.test(data.ad_placement) ? data.ad_placement : null
   };
+  const engagement = isSimplePopup ? normalizeEngagement(data.engagement) : null;
   const payload = {
     first_name:firstName,
     last_name:lastName||null,
@@ -186,7 +209,8 @@ module.exports = async function handler(req,res) {
       ...(isSimplePopup?{partner_email:data.investment_ready==='partner_approval'?limited(data.partner_email,200).toLowerCase():null}:{}),
       project_urgency:data.project_urgency??null,
       meeting_commitment:data.meeting_commitment??null,
-      application_stage:data.application_stage
+      application_stage:data.application_stage,
+      ...(engagement?{engagement_v1:engagement}:{})
     }:{
       available_for_estimates:data.available_for_estimates,
       monthly_revenue_band:data.monthly_revenue_band,
@@ -220,6 +244,7 @@ module.exports = async function handler(req,res) {
     // Keep its URL out of the public webpage and never send the edit token.
     const webhookUrl = process.env.GHL_LEAD_WEBHOOK_URL;
     if(webhookUrl) {
+      const {engagement_v1: _privateEngagement, ...popupWebhookQualification} = payload.popup_qualification || {};
       const webhookPayload = {
         event_type: isEdit ? 'application_updated' : 'application_submitted',
         submission_id: submissionId,
@@ -252,7 +277,7 @@ module.exports = async function handler(req,res) {
         ...(isBathroomProjectValue?{average_project_value:payload.average_project_value,average_project_value_text:bathroomAnswers.projectValue[payload.average_project_value]}:{}),
         consent: true,
         ...(isQualifiedPopup ? {main_trade_text:popupTrades[data.main_trade],project_urgency_text:popupUrgency[data.project_urgency]??null,investment_ready_text:isSimplePopup?(data.investment_ready==='partner_approval'?'Yes, requires business partner approval':'Yes, ready if a good fit'):data.investment_ready==='yes'?'Yes, ready to invest $1,500–$2,000 per month':null} : {}),
-        ...(isPopupFlow ? {...payload.popup_qualification, monthly_revenue_text:popupRevenue[data.monthly_revenue_band], utm_content:limited(data.utm_content,100)||null, campaign_id:adId(data.campaign_id)} : {}),
+        ...(isPopupFlow ? {...popupWebhookQualification, monthly_revenue_text:popupRevenue[data.monthly_revenue_band], utm_content:limited(data.utm_content,100)||null, campaign_id:adId(data.campaign_id)} : {}),
         ...(isTerritoryFlow ? {service_zip: payload.service_area, qualification_status: payload.monthly_revenue === 'under_20k' ? 'under_20k_review' : '20k_plus'} : {}),
         source: ['service_business_v2','service_business_v3','service_business_oct26'].includes(data.funnel_version) ? 'Ignite Service Business Funnel' : (['kitchens','bathrooms','both'].includes(payload.project_type) ? 'Ignite Kitchen & Bath Funnel' : 'Ignite Home Services Funnel'),
         funnel_version: ['ignite_popup_dec18','territory_booking_v1','service_business_v2','service_business_v3','service_business_oct26'].includes(data.funnel_version) ? data.funnel_version : null,
