@@ -1611,7 +1611,7 @@ window.requestAnimationFrame(animateLogos);
   function showPage(index) {
     page = index;
     if (index === INVESTMENT) {
-      const price = ['under_10k','10k_25k'].includes(answers.monthly_revenue_band) ? '$297' : '$997';
+      const price = '$297';
       quiz.querySelector('[data-investment-price]').textContent = `Our service is a ${price} investment per month`;
       quiz.querySelector('[data-investment-ready]').textContent = `Yes, I'm ready to invest ${price}`;
     }
