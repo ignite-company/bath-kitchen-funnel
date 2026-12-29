@@ -53,8 +53,11 @@ module.exports = async function handler(req,res) {
   if(data.other_field) return send(res,201,{ok:true});
   // Keep earlier quiz versions working while supporting capacity-based qualification.
   const isPopupFlow = data.funnel_version === 'ignite_popup_dec18';
-  const isQualifiedPopup = isPopupFlow && data.quiz_revision === 'qualified_v2';
-  const popupRevenue = isQualifiedPopup
+  const isSimplePopup = isPopupFlow && data.quiz_revision === 'qualified_v3';
+  const isQualifiedPopup = isPopupFlow && (data.quiz_revision === 'qualified_v2' || isSimplePopup);
+  const popupRevenue = isSimplePopup
+    ? {under_10k:'Under $10k','10k_25k':'$10k - $25k','25k_50k':'$25k - $50k','50k_100k':'$50k - $100k','100k_plus':'$100k+'}
+    : isQualifiedPopup
     ? {under_10k:'Under $10k','10k_25k':'$10k - $25k','25k_50k':'$25k - $50k','50k_plus':'$50k+'}
     : {under_10k:'Under $10k','10k_20k':'$10k - $20k','30k_50k':'$30k - 50k','50k_plus':'$50k+'};
   const popupTrades = {remodeling:'Remodeling',junk_removal:'Junk Removal / Demolition',other_service:'Other',masonry_hardscaping:'Masonry',roofing:'Roofing',hvac:'HVAC',mechanical_trades:'Plumbing/Electrical'};
@@ -73,7 +76,13 @@ module.exports = async function handler(req,res) {
   const isBathroomChallenge = isHighTicketOffer || (isBathroomOffer && (isShortBathroomQuiz || data.quiz_revision === 'challenge_v1' || data.biggest_gap != null));
   const isBathroomProjectValue = isBathroomOffer && (data.average_project_value != null || data.quiz_revision === 'project_value_v1');
   const isConstructionApplication = data.readiness != null;
-  if(isQualifiedPopup) {
+  if(isSimplePopup) {
+    if(!isChoice(popupTrades,data.main_trade) || !isChoice(popupRevenue,data.monthly_revenue_band) || !isChoice(popupUrgency,data.project_urgency)) return send(res,400,{error:'Please complete the qualification questions.'});
+    if(!['yes','partner_approval'].includes(data.investment_ready) || data.application_stage !== 'complete') return send(res,400,{error:'Please confirm your readiness to invest before continuing.'});
+    if(data.investment_ready === 'partner_approval' && (!validText(data.partner_email,200,5) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.partner_email.trim()))) return send(res,400,{error:'Please provide your business partner’s email.'});
+    if(data.investment_ready === 'yes' && data.partner_email != null) return send(res,400,{error:'Invalid partner email'});
+    if(['monthly_revenue','capacity','readiness','biggest_gap','biggest_gaps','monthly_inquiries','project_type'].some(key=>data[key]!=null)) return send(res,400,{error:'Invalid qualification answers'});
+  } else if(isQualifiedPopup) {
     const complete = data.application_stage === 'complete';
     if(!isChoice(popupTrades,data.main_trade) || !isChoice(popupRevenue,data.monthly_revenue_band)) return send(res,400,{error:'This business is not currently eligible for the program.'});
     if(data.monthly_revenue_band === 'under_10k' ? data.investment_ready !== 'yes' : data.investment_ready != null) return send(res,400,{error:'Please confirm your readiness to invest before continuing.'});
@@ -170,10 +179,11 @@ module.exports = async function handler(req,res) {
     project_type:isQualifiedPopup?data.main_trade:isPopupFlow?'remodeling':isBathroomOffer?'bathrooms':(data.project_type??'junk_removal'),monthly_revenue:data.monthly_revenue??null,monthly_inquiries:isEstimateOffer?null:(data.monthly_inquiries??null),readiness:isQualifiedPopup?(data.project_urgency??null):isBathroomReadiness?data.readiness:(isEstimateOffer?null:(data.readiness??null)),
     biggest_gap:isBathroomChallenge?data.biggest_gap:(isCapacityFlow?null:(gaps[0]??null)),biggest_gaps:isBathroomChallenge?[data.biggest_gap]:(isCapacityFlow?[]:gaps),capacity:isBathroomReadiness?null:(isEstimateOffer?bathroomAnswers.capacityStorage[data.capacity]:(data.capacity??null)),consent:true,source:'home_services_funnel',
     ...(isPopupFlow?{popup_qualification:isQualifiedPopup?{
-      quiz_revision:'qualified_v2',
+      quiz_revision:isSimplePopup?'qualified_v3':'qualified_v2',
       main_trade:data.main_trade,
       monthly_revenue_band:data.monthly_revenue_band,
-      investment_ready:data.monthly_revenue_band === 'under_10k' ? data.investment_ready : null,
+      investment_ready:isSimplePopup || data.monthly_revenue_band === 'under_10k' ? data.investment_ready : null,
+      ...(isSimplePopup?{partner_email:data.investment_ready==='partner_approval'?limited(data.partner_email,200).toLowerCase():null}:{}),
       project_urgency:data.project_urgency??null,
       meeting_commitment:data.meeting_commitment??null,
       application_stage:data.application_stage
@@ -241,7 +251,7 @@ module.exports = async function handler(req,res) {
         ...(isBathroomOffer?{monthly_bathroom_remodels:payload.monthly_bathroom_remodels,monthly_bathroom_remodels_text:bathroomAnswers.remodels[payload.monthly_bathroom_remodels]}:{}),
         ...(isBathroomProjectValue?{average_project_value:payload.average_project_value,average_project_value_text:bathroomAnswers.projectValue[payload.average_project_value]}:{}),
         consent: true,
-        ...(isQualifiedPopup ? {main_trade_text:popupTrades[data.main_trade],project_urgency_text:popupUrgency[data.project_urgency]??null,investment_ready_text:data.investment_ready==='yes'?'Yes, ready to invest $1,500–$2,000 per month':null} : {}),
+        ...(isQualifiedPopup ? {main_trade_text:popupTrades[data.main_trade],project_urgency_text:popupUrgency[data.project_urgency]??null,investment_ready_text:isSimplePopup?(data.investment_ready==='partner_approval'?'Yes, requires business partner approval':'Yes, ready if a good fit'):data.investment_ready==='yes'?'Yes, ready to invest $1,500–$2,000 per month':null} : {}),
         ...(isPopupFlow ? {...payload.popup_qualification, monthly_revenue_text:popupRevenue[data.monthly_revenue_band], utm_content:limited(data.utm_content,100)||null, campaign_id:adId(data.campaign_id)} : {}),
         ...(isTerritoryFlow ? {service_zip: payload.service_area, qualification_status: payload.monthly_revenue === 'under_20k' ? 'under_20k_review' : '20k_plus'} : {}),
         source: ['service_business_v2','service_business_v3','service_business_oct26'].includes(data.funnel_version) ? 'Ignite Service Business Funnel' : (['kitchens','bathrooms','both'].includes(payload.project_type) ? 'Ignite Kitchen & Bath Funnel' : 'Ignite Home Services Funnel'),
