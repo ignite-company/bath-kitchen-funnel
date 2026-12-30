@@ -190,7 +190,7 @@ module.exports = async function handler(req,res) {
     adset_id:adId(data.adset_id),
     ad_placement:typeof data.ad_placement==='string' && /^[\w-]{1,100}$/.test(data.ad_placement) ? data.ad_placement : null
   };
-  const engagement = isSimplePopup ? normalizeEngagement(data.engagement) : null;
+  const engagement = (isSimplePopup || isOctoberFlow) ? normalizeEngagement(data.engagement) : null;
   const payload = {
     first_name:firstName,
     last_name:lastName||null,
@@ -216,6 +216,7 @@ module.exports = async function handler(req,res) {
       monthly_revenue_band:data.monthly_revenue_band,
       meeting_commitment:data.meeting_commitment
     }}:{}),
+    ...(isOctoberFlow && engagement?{popup_qualification:{engagement_v1:engagement}}:{}),
     ...(isBathroomOffer?{monthly_bathroom_remodels:data.monthly_bathroom_remodels}:{}),
     ...(isBathroomProjectValue?{average_project_value:data.average_project_value}:{}),
     utm_source:limited(data.utm_source,100)||null,
@@ -278,6 +279,7 @@ module.exports = async function handler(req,res) {
         consent: true,
         ...(isQualifiedPopup ? {main_trade_text:popupTrades[data.main_trade],project_urgency_text:popupUrgency[data.project_urgency]??null,investment_ready_text:isSimplePopup?(data.investment_ready==='partner_approval'?'Yes, requires business partner approval':'Yes, ready if a good fit'):data.investment_ready==='yes'?'Yes, ready to invest $1,500–$2,000 per month':null} : {}),
         ...(isPopupFlow ? {...popupWebhookQualification, monthly_revenue_text:popupRevenue[data.monthly_revenue_band], utm_content:limited(data.utm_content,100)||null, campaign_id:adId(data.campaign_id)} : {}),
+        ...(isOctoberFlow ? {utm_content:limited(data.utm_content,100)||null,campaign_id:adId(data.campaign_id),utm_term:limited(data.utm_term,100)||null,main_trade:payload.project_type,main_trade_text:({junk_removal:'Junk Removal',tree_service:'Tree Service',landscaping:'Landscaping / Lawn Care',hvac:'HVAC',plumbing:'Plumbing',electrical:'Electrical',roofing:'Roofing',remodeling:'Remodeling / Construction',cleaning:'Cleaning',painting:'Painting',auto_detailing:'Auto Detailing',pressure_washing:'Pressure Washing',other_service:'Other Service Business'}[payload.project_type]||payload.project_type),project_urgency:payload.readiness,project_urgency_text:({ready_now:'As soon as possible',within_30_days:'Within the next 30 days',one_to_three_months:'In 1–3 months',just_exploring:'Just exploring for now'}[payload.readiness]||null),application_stage:'complete'} : {}),
         ...(isTerritoryFlow ? {service_zip: payload.service_area, qualification_status: payload.monthly_revenue === 'under_20k' ? 'under_20k_review' : '20k_plus'} : {}),
         source: ['service_business_v2','service_business_v3','service_business_oct26'].includes(data.funnel_version) ? 'Ignite Service Business Funnel' : (['kitchens','bathrooms','both'].includes(payload.project_type) ? 'Ignite Kitchen & Bath Funnel' : 'Ignite Home Services Funnel'),
         funnel_version: ['ignite_popup_dec18','territory_booking_v1','service_business_v2','service_business_v3','service_business_oct26'].includes(data.funnel_version) ? data.funnel_version : null,
