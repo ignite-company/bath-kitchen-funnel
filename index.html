@@ -429,6 +429,7 @@ html{scroll-behavior:smooth}
 .ignite-video-frame{width:min(940px,100%);padding:4px;margin:auto;border-radius:22px;background:linear-gradient(135deg,#ff3c46,#9d0911,#ff3c46);box-shadow:0 0 18px #f3263280,0 0 55px #f3263228}
 .ignite-video-frame>div{aspect-ratio:16/9;overflow:hidden;border-radius:18px;background:#000}
 .ignite-video-frame video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.ignite-second-testimonial{margin-top:clamp(20px,4vw,36px)}
 .ignite-primary-cta{margin-top:34px}
 .ignite-white-cta{display:inline-flex;align-items:center;justify-content:center;width:min(680px,100%);min-height:80px;padding:19px 25px;background:#fff;color:#050505!important;border:0;border-radius:15px;font-size:clamp(17px,2.2vw,24px);line-height:1.25;font-weight:900;text-decoration:none;text-align:center;transition:transform .2s,box-shadow .2s}
 .ignite-white-cta:hover{transform:translateY(-3px);box-shadow:0 15px 42px #f326324d}
@@ -755,7 +756,7 @@ src="https://www.facebook.com/tr?id=1173564345458549&ev=PageView&noscript=1"
  <div class="ignite-steps" aria-label="How it works"><div class="ignite-step active"><span>1</span><div><strong>Watch</strong></div></div><div class="ignite-step"><span>2</span><div><strong>Qualify</strong></div></div><div class="ignite-step"><span>3</span><div><strong>Book</strong></div></div></div>
  <h2 class="ignite-video-heading">Hear What <span class="ignite-red-flow">an Ignite Client Has to Say.</span></h2>
  <div class="ignite-video-frame"><div class="ignite-video-box"><video id="ignite-client-video" controls autoplay playsinline preload="metadata" aria-label="Ignite client testimonial"><source src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a336b225408771d165c7749.mp4" type="video/mp4">Your browser does not support video playback.</video><button type="button" id="ignite-unmute" class="ignite-unmute hidden" aria-label="Play video with sound">🔊 Tap for sound</button></div></div>
- <div class="ignite-primary-cta ignite-after-video"><button class="ignite-white-cta ignite-open-quiz" type="button">Apply for the 5+ Customers Offer →</button><p>60-SECOND APPLICATION · QUALIFICATION AND WRITTEN TERMS APPLY</p></div>
+ <div class="ignite-video-frame ignite-second-testimonial"><div class="ignite-video-box"><video id="ignite-jeremy-video" controls autoplay muted playsinline preload="metadata" aria-label="Jeremy client testimonial"><source src="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4" type="video/mp4">Your browser does not support video playback.</video><button type="button" id="ignite-jeremy-unmute" class="ignite-unmute" aria-label="Play Jeremy testimonial with sound">🔊 Tap for sound</button></div></div>
 </div></section>
 <div class="quiz-overlay hidden" id="quiz-overlay"><div class="quiz-dialog" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title" tabindex="-1"><div class="ignite-modal-bar"><span id="quiz-modal-title">Your Service Business Growth Review</span><button type="button" id="ignite-quiz-close" aria-label="Close application">✕</button></div><div class="quiz-scroll"><section class="section qualification"><div class="container"><div class="quiz" id="quiz"><div class="quiz-top"><strong id="quiz-step-title">About your service business</strong><span id="quiz-step-count">Step 1 of 4</span><span class="secure-text">🔒 Secure</span></div><div class="progress"><div class="progress-bar" id="quiz-progress"></div></div>
 <div class="quiz-body">
@@ -1015,6 +1016,25 @@ src="https://www.facebook.com/tr?id=1173564345458549&ev=PageView&noscript=1"
       event('testimonial_click',{testimonial:name});
     },true);
   });
+  const jeremy=document.getElementById('ignite-jeremy-video');
+  if(jeremy){
+    const recordJeremy=()=>{
+      if(stats.testimonials_clicked.includes('jeremy'))return;
+      stats.testimonials_clicked.push('jeremy');
+      event('testimonial_click',{testimonial:'jeremy'});
+    };
+    document.getElementById('ignite-jeremy-unmute')?.addEventListener('click',recordJeremy,true);
+    jeremy.addEventListener('click',recordJeremy,true);
+    const seenMilestones=new Set();
+    jeremy.addEventListener('timeupdate',()=>{
+      if(jeremy.paused||jeremy.muted||!Number.isFinite(jeremy.duration)||jeremy.duration<=0)return;
+      const pct=jeremy.currentTime/jeremy.duration*100;
+      for(const milestone of [25,50,75,90])if(pct>=milestone&&!seenMilestones.has(milestone)){
+        seenMilestones.add(milestone);event('testimonial_progress',{testimonial:'jeremy',video_percent:milestone});
+      }
+    });
+    jeremy.addEventListener('ended',()=>event('testimonial_end_reached',{testimonial:'jeremy'}));
+  }
   document.addEventListener('visibilitychange',()=>{previous=null;if(document.visibilityState==='hidden')watchSummary('page_hidden');});
   window.addEventListener('pagehide',()=>watchSummary('page_exit'));
   // Snapshot is used only for a consented application, never sent to GA as contact information.
@@ -1288,30 +1308,42 @@ quizOverlay.addEventListener('keydown',event=>{
  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
 });
-/* Audio autoplay is commonly blocked. Try unmuted playback, fall back to muted video with an explicit unmute button. */
-const igniteVideo=$('ignite-client-video'),igniteSoundButton=$('ignite-unmute');
-function updateVideoSoundButton(){igniteSoundButton.classList.toggle('hidden',!igniteVideo.muted&&!igniteVideo.paused);}
-function tryAudibleAutoplay(){
- igniteVideo.muted=false;
- const attempt=igniteVideo.play();
- if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>{
-  igniteVideo.muted=true;
-  igniteVideo.play().catch(()=>{});
-  igniteSoundButton.classList.remove('hidden');
- });
- else updateVideoSoundButton();
+/* Both testimonials share the same playback controls. Only one can play with sound at a time. */
+const testimonials=[
+ {video:$('ignite-client-video'),button:$('ignite-unmute'),primary:true},
+ {video:$('ignite-jeremy-video'),button:$('ignite-jeremy-unmute'),primary:false}
+];
+let soundOwner=null;
+function claimSound(video){
+ soundOwner=video;
+ testimonials.forEach(({video:other})=>{if(other!==video&&!other.muted)other.muted=true;});
 }
-igniteVideo.addEventListener('loadedmetadata',tryAudibleAutoplay,{once:true});
-igniteVideo.addEventListener('volumechange',updateVideoSoundButton);
-igniteVideo.addEventListener('play',updateVideoSoundButton);
-igniteVideo.addEventListener('pause',()=>{if(igniteVideo.muted)igniteSoundButton.classList.remove('hidden');});
-igniteSoundButton.addEventListener('click',()=>{
- igniteVideo.muted=false;
- igniteVideo.volume=1;
- igniteVideo.play().catch(()=>{igniteSoundButton.classList.remove('hidden');});
- updateVideoSoundButton();
+testimonials.forEach(({video,button,primary})=>{
+ function update(){button.classList.toggle('hidden',!video.muted&&!video.paused);}
+ function playMuted(){
+  video.muted=true;
+  video.play().catch(()=>{});
+  button.classList.remove('hidden');
+ }
+ function tryAutoplay(){
+  if(!primary || (soundOwner&&soundOwner!==video)){playMuted();return;}
+  video.muted=false;
+  const attempt=video.play();
+  if(attempt&&typeof attempt.catch==='function')attempt.catch(playMuted);
+  else update();
+ }
+ video.addEventListener('loadedmetadata',tryAutoplay,{once:true});
+ video.addEventListener('volumechange',()=>{if(!video.muted&&video.volume>0&&!video.paused)claimSound(video);update();});
+ video.addEventListener('play',()=>{if(!video.muted&&video.volume>0)claimSound(video);update();});
+ video.addEventListener('pause',update);
+ button.addEventListener('click',()=>{
+  claimSound(video);
+  video.muted=false;video.volume=1;
+  video.play().catch(()=>{button.classList.remove('hidden');});
+  update();
+ });
+ if(video.readyState>=1)tryAutoplay();
 });
-if(igniteVideo.readyState>=1)tryAudibleAutoplay();
 
 
 /* Seamless proof-image marquee moves RIGHT; logo marquee moves LEFT. */
