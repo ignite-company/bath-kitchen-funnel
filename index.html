@@ -761,11 +761,12 @@ src="https://www.facebook.com/tr?id=1173564345458549&ev=PageView&noscript=1"
 <div class="quiz-overlay hidden" id="quiz-overlay"><div class="quiz-dialog" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title" tabindex="-1"><div class="ignite-modal-bar"><span id="quiz-modal-title">Your Service Business Growth Review</span><button type="button" id="ignite-quiz-close" aria-label="Close application">✕</button></div><div class="quiz-scroll"><section class="section qualification"><div class="container"><div class="quiz" id="quiz"><div class="quiz-top"><strong id="quiz-step-title">About your service business</strong><span id="quiz-step-count">Step 1 of 4</span><span class="secure-text">🔒 Secure</span></div><div class="progress"><div class="progress-bar" id="quiz-progress"></div></div>
 <div class="quiz-body">
 <div id="question-view"><h3 id="question" class="q-title"></h3><p id="question-desc" class="q-desc"></p><div id="options" class="options"></div><p class="error" id="quiz-error" role="alert"></p><div class="quiz-actions"><button class="linkbtn" type="button" id="prev" disabled>← Back</button><span class="quiz-auto-note">Select an answer to continue</span></div></div>
-<form id="contact-form" class="hidden" novalidate><h3 class="q-title">Where can we reach you?</h3><p class="q-desc">Tell us how to contact you about your service business, then choose a call time.</p><div class="formgrid">
-<div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required maxlength="160" placeholder="Full name"></div>
-<div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="(555) 555-5555"></div>
-<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com"></div>
+<div id="not-fit-view" class="hidden"><h3 id="not-fit-title" class="q-title" tabindex="-1">We don’t seem like a good fit.</h3><p class="q-desc">Thank you for your interest in Ignite Co. Based on your answers, our program may not be the right fit for your business right now.</p><div class="quiz-actions"><button class="linkbtn" type="button" id="not-fit-back">← Back</button><button class="cta" type="button" id="not-fit-close">Close</button></div></div>
+<form id="contact-form" class="hidden" novalidate><h3 class="q-title">Where should we send your details?</h3><p class="q-desc">Tell us how to contact you about your service business, then choose a call time.</p><div class="formgrid">
+<div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required maxlength="160" placeholder="Full name"></div>
 <div class="field"><label for="business">Company name</label><input id="business" name="business_name" autocomplete="organization" required maxlength="150" placeholder="Your company name"></div>
+<div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="(555) 555-5555"></div>
+<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200" placeholder="you@company.com"></div>
 </div>
 <div class="honeypot" aria-hidden="true"><label for="other-field">Leave blank</label><input id="other-field" name="other_field" tabindex="-1" autocomplete="off"></div>
 <label class="consent"><input type="checkbox" id="consent" required><span>I agree to be contacted by Ignite Co. about my inquiry by phone or email. This is not consent to automated marketing texts. My information is used to review this application and arrange a call.</span></label>
@@ -1056,14 +1057,16 @@ function trackEvent(name,properties={}){
  if(!testMode&&typeof window.gtag==='function')window.gtag('event',name,properties);
 }
 const steps=[
- {key:'project_type',title:'What type of service business do you own?',desc:'Select the option that best describes your business.',options:[['remodeling','Remodeling / Construction'],['roofing','Roofing'],['hvac','HVAC'],['plumbing','Plumbing'],['electrical','Electrical'],['masonry_hardscaping','Masonry'],['other_service','Other Service Business']]},
- {key:'biggest_gap',title:"What's your biggest challenge right now?",desc:'Choose the one thing holding your business back most.',options:[['not_enough_leads','Not enough leads or inquiries'],['missed_calls','Missing calls and opportunities'],['low_conversion','Turning leads into paying customers'],['poor_follow_up','Following up with leads'],['online_presence','Website or online visibility'],['operations','Managing leads and daily operations'],['inconsistent_growth','Inconsistent customer flow']]},
- {key:'readiness',title:'How soon are you looking to improve your business?',desc:'Select the timeline that fits you best.',options:[['ready_now','As soon as possible'],['within_30_days','Within the next 30 days'],['one_to_three_months','In 1–3 months'],['just_exploring','Just exploring for now']]}
+ {key:'project_type',title:'What kind of work does your company do?',desc:'Select the option that best describes your company.',disqualified:['other_service'],options:[['remodeling','Kitchen, bathroom, or full home remodeling'],['construction_roofing','General contractor'],['masonry_hardscaping','Masonry, concrete, or hardscaping'],['roofing_siding','Roofing, siding, or windows'],['mechanical_trades','HVAC, plumbing, or electrical'],['other_service','Something else']]},
+ {key:'monthly_revenue',title:"What's your average monthly revenue?",desc:'Select your average monthly revenue.',disqualified:['under_15k'],options:[['under_15k','Under $15k'],['15k_30k','$15k to $30k'],['30k_60k','$30k to $60k'],['60k_100k','$60k to $100k'],['100k_plus','Over $100k']]},
+ {key:'readiness',title:'How soon do you want to start growing the business?',desc:'Select your timeline.',disqualified:['just_exploring'],options:[['ready_now','As soon as possible'],['within_30_days','Within the next 30 days'],['one_to_three_months','In 1 to 3 months'],['just_exploring','Just exploring']]}
 ];
+const qualifies=answers=>steps.every(q=>q.options.some(([value])=>value===answers[q.key])&&!q.disqualified.includes(answers[q.key]));
 const state={};let step=0,submitting=false,isAdvancing=false,advanceTimer=null;
 const $=id=>document.getElementById(id),question=$('question'),desc=$('question-desc'),options=$('options'),err=$('quiz-error');
 /* Qualification questions are presented inside an accessible popup. */
 const optionEmoji={
+ construction_roofing:'🏗️',roofing_siding:'🏠',mechanical_trades:'🔧',under_15k:'💵','15k_30k':'💵','30k_60k':'💵','60k_100k':'💵','100k_plus':'💵',
  masonry_hardscaping:'🧱',
  junk_removal:'🚛',tree_service:'🌳',landscaping:'🌿',hvac:'❄️',plumbing:'🔧',electrical:'⚡',roofing:'🏠',remodeling:'🛠️',cleaning:'🧽',painting:'🎨',auto_detailing:'🚗',pressure_washing:'💦',other_service:'🏢',
  not_enough_leads:'📉',missed_calls:'📞',low_conversion:'🎯',poor_follow_up:'⏰',online_presence:'🌐',operations:'📋',inconsistent_growth:'📊',
@@ -1136,6 +1139,8 @@ phoneInput.addEventListener('blur',tidyPhone);
 
 function draw(){
  const contact=step===steps.length;
+ $('not-fit-view').classList.add('hidden');
+ $('booking-reveal').classList.add('hidden');
  $('question-view').classList.toggle('hidden',contact);
  $('contact-form').classList.toggle('hidden',!contact);
  $('quiz-step-title').textContent=contact?'Almost finished':'About your service business';
@@ -1169,6 +1174,7 @@ function draw(){
    advanceTimer=setTimeout(()=>{
     advanceTimer=null;
     isAdvancing=false;
+    if(q.disqualified.includes(pair[0])){showNotFit(q.key,pair[0]);return;}
     step++;
     draw();
     $('quiz-overlay').querySelector('.quiz-scroll').scrollTop=0;
@@ -1181,16 +1187,25 @@ function draw(){
  $('prev').disabled=step===0;
  err.textContent='';
 }
+function showNotFit(key,value){
+ $('question-view').classList.add('hidden');$('contact-form').classList.add('hidden');$('booking-reveal').classList.add('hidden');$('not-fit-view').classList.remove('hidden');
+ $('quiz-step-title').textContent='Thank you for your interest';$('quiz-step-count').textContent='Not a match';
+ trackEvent('quiz_not_fit',{question_key:key,answer_key:value,step_number:step+1});
+ $('quiz-overlay').querySelector('.quiz-scroll').scrollTop=0;
+ $('not-fit-title').focus({preventScroll:true});
+}
+$('not-fit-back').addEventListener('click',()=>{delete state[steps[step].key];draw();question.setAttribute('tabindex','-1');question.focus({preventScroll:true});});
+$('not-fit-close').addEventListener('click',()=>closeQuiz());
 $('prev').addEventListener('click',()=>{if(isAdvancing)return;if(step>0){step--;draw();$('quiz-overlay').querySelector('.quiz-scroll').scrollTop=0;}});
 $('contact-prev').addEventListener('click',()=>{step=steps.length-1;draw();$('quiz-overlay').querySelector('.quiz-scroll').scrollTop=0;});
 $('contact-form').addEventListener('submit',async e=>{e.preventDefault();if(submitting)return;const form=e.currentTarget;const fe=$('form-error');fe.textContent='';phoneInput.setCustomValidity(normalizeUSPhone(phoneInput.value)?'':'Enter a valid 10-digit US phone number.');if(!form.reportValidity()){fe.textContent='Please complete the required contact details.';return;}if(!$('consent').checked){fe.textContent='Please confirm the contact consent.';return;}
-if(!steps.every(q=>q.options.some(([value])=>value===state[q.key]))){fe.textContent='Please complete all three questions.';return;}
+if(!qualifies(state)){fe.textContent='Please complete all three qualifying questions.';return;}
 if(testMode){showBookingStep();return;}
 const data=new FormData(form),query=landingParams;
 const previousReceipt=readSubmission();
 const contactRecord={name:String(data.get('name')||'').trim(),phone:normalizeUSPhone(data.get('phone'))||String(data.get('phone')||'').trim(),email:String(data.get('email')||'').trim(),business_name:String(data.get('business_name')||'').trim()};
 const attribution=Object.fromEntries(['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','fbclid','gclid','wbraid','gbraid','campaign_id','adset_id','ad_id','placement'].map(key=>[key,(query.get(key)||'').slice(0,500)]).filter(([,value])=>value));
-const payload={...attribution,...state,...adTracking,funnel_version:'service_business_oct26',engagement:window.igniteEngagement?.snapshot(),...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
+const payload={...attribution,...state,...adTracking,funnel_version:'service_business_oct26',quiz_revision:'contractor_qualified_v1',engagement:window.igniteEngagement?.snapshot(),...(previousReceipt?{submission_id:previousReceipt.submission_id,edit_token:previousReceipt.edit_token}:{}),name:contactRecord.name,phone:contactRecord.phone,email:contactRecord.email,business_name:contactRecord.business_name,consent:true,other_field:String(data.get('other_field')||''),utm_source:(query.get('utm_source')||'').slice(0,100),utm_medium:(query.get('utm_medium')||'').slice(0,100),utm_campaign:(query.get('utm_campaign')||'').slice(0,100),fbclid:(query.get('fbclid')||'').slice(0,500)};
 submitting=true;$('submit').disabled=true;$('submit').textContent='Saving your application…';
 try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),16000);let response;try{response=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});}finally{clearTimeout(timeout);}
 if(!response.ok){let detail;try{detail=await response.json();}catch{}throw new Error(detail?.error || 'Could not save your application. Please try again.')}
@@ -1204,12 +1219,13 @@ if(!previousReceipt && typeof window.fbq==='function'){
 trackEvent('generate_lead',{lead_source:'service_business_quiz'});
 trackEvent('quiz_completed');
 showBookingStep();
-try{window.sessionStorage.setItem('igniteOct26Submission',JSON.stringify({submission_id:receipt.submission_id,edit_token:receipt.edit_token,answers:{...state},contact:contactRecord}));}catch{}
+try{window.sessionStorage.setItem('igniteContractorQualifiedV1Submission',JSON.stringify({submission_id:receipt.submission_id,edit_token:receipt.edit_token,answers:{...state},contact:contactRecord}));}catch{}
 $('quiz-overlay').querySelector('.quiz-scroll').scrollTo({top:0,behavior:'smooth'});}
 catch(ex){fe.textContent=ex.name==='AbortError'?'The request timed out. Please try again.':ex.message||'Unable to save. Please try again.'}finally{submitting=false;$('submit').disabled=false;$('submit').textContent='Save & See Calendar →'}});
 
 function showBookingStep(){
  trackEvent('booking_calendar_view',{booking_provider:'highlevel'});
+ $('not-fit-view').classList.add('hidden');
  $('question-view').classList.add('hidden');
  $('contact-form').classList.add('hidden');
  $('booking-reveal').classList.remove('hidden');
@@ -1234,7 +1250,7 @@ function showBookingStep(){
  $('quiz-overlay').querySelector('.quiz-scroll').scrollTop=0;
  if(!$('quiz-overlay').classList.contains('hidden'))$('quiz-overlay').querySelector('.quiz-scroll').scrollTop=0;
 }
-function readSubmission(){if(testMode)return null;try{const r=JSON.parse(window.sessionStorage.getItem('igniteOct26Submission')||'null');if(r&&r.submission_id&&r.edit_token&&steps.every(q=>q.options.some(([value])=>value===r.answers?.[q.key])))return r;}catch{}return null;}
+function readSubmission(){if(testMode)return null;try{const r=JSON.parse(window.sessionStorage.getItem('igniteContractorQualifiedV1Submission')||'null');if(r&&r.submission_id&&r.edit_token&&qualifies(r.answers||{}))return r;}catch{}return null;}
 function returnToAnswers(){$('booking-reveal').classList.add('hidden');step=steps.length-1;draw();$('quiz-overlay').querySelector('.quiz-scroll').scrollTo({top:0,behavior:'smooth'});question.setAttribute('tabindex','-1');question.focus({preventScroll:true});}
 $('booking-back').addEventListener('click',returnToAnswers);
 const previous=readSubmission();
