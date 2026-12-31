@@ -755,8 +755,8 @@ src="https://www.facebook.com/tr?id=1173564345458549&ev=PageView&noscript=1"
  <div class="ignite-offer-box">Better lead flow. Faster follow-up. A more predictable customer pipeline. <strong>Built around your service business, not a generic marketing template.</strong></div>
  <div class="ignite-steps" aria-label="How it works"><div class="ignite-step active"><span>1</span><div><strong>Watch</strong></div></div><div class="ignite-step"><span>2</span><div><strong>Qualify</strong></div></div><div class="ignite-step"><span>3</span><div><strong>Book</strong></div></div></div>
  <h2 class="ignite-video-heading">This Is What <span class="ignite-red-flow">People Like You Have To Say</span></h2>
- <div class="ignite-video-frame"><div class="ignite-video-box"><video id="ignite-client-video" controls autoplay playsinline preload="metadata" aria-label="Ignite client testimonial"><source src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a336b225408771d165c7749.mp4" type="video/mp4">Your browser does not support video playback.</video><button type="button" id="ignite-unmute" class="ignite-unmute hidden" aria-label="Play video with sound">🔊 Tap for sound</button></div></div>
- <div class="ignite-video-frame ignite-second-testimonial"><div class="ignite-video-box"><video id="ignite-jeremy-video" controls autoplay muted playsinline preload="metadata" aria-label="Jeremy client testimonial"><source src="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4" type="video/mp4">Your browser does not support video playback.</video><button type="button" id="ignite-jeremy-unmute" class="ignite-unmute" aria-label="Play Jeremy testimonial with sound">🔊 Tap for sound</button></div></div>
+ <div class="ignite-video-frame"><div class="ignite-video-box"><video id="ignite-client-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="Ignite client testimonial"><source src="https://assets.cdn.filesafe.space/bF1dT8IAVuvat84LkAVe/media/6a336b225408771d165c7749.mp4" type="video/mp4">Your browser does not support video playback.</video><button type="button" id="ignite-unmute" class="ignite-unmute" aria-label="Play video with sound">🔊 Tap for sound</button></div></div>
+ <div class="ignite-video-frame ignite-second-testimonial"><div class="ignite-video-box"><video id="ignite-jeremy-video" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-label="Jeremy client testimonial"><source src="https://files.leadconnectorhq.com/file/6b255431d3d58a684bd30f23/jeremy-ad-testimonial-1.mp4" type="video/mp4">Your browser does not support video playback.</video><button type="button" id="ignite-jeremy-unmute" class="ignite-unmute" aria-label="Play Jeremy testimonial with sound">🔊 Tap for sound</button></div></div>
 </div></section>
 <div class="quiz-overlay hidden" id="quiz-overlay"><div class="quiz-dialog" role="dialog" aria-modal="true" aria-labelledby="quiz-modal-title" tabindex="-1"><div class="ignite-modal-bar"><span id="quiz-modal-title">Your Service Business Growth Review</span><button type="button" id="ignite-quiz-close" aria-label="Close application">✕</button></div><div class="quiz-scroll"><section class="section qualification"><div class="container"><div class="quiz" id="quiz"><div class="quiz-top"><strong id="quiz-step-title">About your service business</strong><span id="quiz-step-count">Step 1 of 4</span><span class="secure-text">🔒 Secure</span></div><div class="progress"><div class="progress-bar" id="quiz-progress"></div></div>
 <div class="quiz-body">
@@ -1324,42 +1324,80 @@ quizOverlay.addEventListener('keydown',event=>{
  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
 });
-/* Both testimonials share the same playback controls. Only one can play with sound at a time. */
+/* Start each testimonial as an inline, silent looping preview. Tap to restart with sound. */
 const testimonials=[
- {video:$('ignite-client-video'),button:$('ignite-unmute'),primary:true},
- {video:$('ignite-jeremy-video'),button:$('ignite-jeremy-unmute'),primary:false}
+ {video:$('ignite-client-video'),button:$('ignite-unmute')},
+ {video:$('ignite-jeremy-video'),button:$('ignite-jeremy-unmute')}
 ];
 let soundOwner=null;
-function claimSound(video){
- soundOwner=video;
- testimonials.forEach(({video:other})=>{if(other!==video&&!other.muted)other.muted=true;});
-}
-testimonials.forEach(({video,button,primary})=>{
- function update(){button.classList.toggle('hidden',!video.muted&&!video.paused);}
- function playMuted(){
-  video.muted=true;
-  video.play().catch(()=>{});
-  button.classList.remove('hidden');
- }
- function tryAutoplay(){
-  if(!primary || (soundOwner&&soundOwner!==video)){playMuted();return;}
-  video.muted=false;
+function requestPlay(video,onFailure){
+ try {
   const attempt=video.play();
-  if(attempt&&typeof attempt.catch==='function')attempt.catch(playMuted);
-  else update();
- }
- video.addEventListener('loadedmetadata',tryAutoplay,{once:true});
- video.addEventListener('volumechange',()=>{if(!video.muted&&video.volume>0&&!video.paused)claimSound(video);update();});
- video.addEventListener('play',()=>{if(!video.muted&&video.volume>0)claimSound(video);update();});
- video.addEventListener('pause',update);
- button.addEventListener('click',()=>{
-  claimSound(video);
-  video.muted=false;video.volume=1;
-  video.play().catch(()=>{button.classList.remove('hidden');});
-  update();
+  if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>{if(onFailure)onFailure();});
+ } catch (_) {if(onFailure)onFailure();}
+}
+function showPreview(item){
+ const {video,button}=item;
+ video.defaultMuted=true;
+ video.muted=true;
+ video.loop=true;
+ video.controls=false;
+ button.classList.remove('hidden');
+}
+function resumePreview(item){
+ if(soundOwner===item.video)return;
+ showPreview(item);
+ if(item.video.paused)requestPlay(item.video);
+}
+function activateSound(item){
+ const {video,button}=item;
+ soundOwner=video;
+ testimonials.forEach(other=>{if(other!==item)resumePreview(other);});
+ video.loop=false;
+ video.controls=true;
+ // Reset in the same trusted tap as unmuting, including when metadata is still loading.
+ try {video.currentTime=0;} catch (_) {}
+ video.muted=false;
+ video.volume=1;
+ button.classList.add('hidden');
+ requestPlay(video,()=>{
+  if(soundOwner!==video)return;
+  button.classList.remove('hidden');
  });
- if(video.readyState>=1)tryAutoplay();
+}
+testimonials.forEach(item=>{
+ const {video,button}=item;
+ video.autoplay=true;
+ video.playsInline=true;
+ showPreview(item);
+ button.addEventListener('click',()=>activateSound(item));
+ // Some mobile browsers defer playback until visible or until media is ready.
+ for(const event of ['loadedmetadata','loadeddata','canplay'])video.addEventListener(event,()=>resumePreview(item));
+ video.addEventListener('play',()=>{
+  if(soundOwner!==video){showPreview(item);return;}
+  button.classList.add('hidden');
+ });
+ video.addEventListener('ended',()=>{
+  if(soundOwner===video)button.classList.remove('hidden');
+ });
+ video.addEventListener('error',()=>button.classList.remove('hidden'));
+ resumePreview(item);
 });
+if('IntersectionObserver' in window){
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+   if(!entry.isIntersecting)return;
+   const item=testimonials.find(t=>t.video===entry.target);
+   if(item)resumePreview(item);
+  });
+ },{threshold:.1});
+ testimonials.forEach(({video})=>observer.observe(video));
+}
+function resumeTestimonialPreviews(){testimonials.forEach(resumePreview);}
+window.addEventListener('pageshow',resumeTestimonialPreviews);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resumeTestimonialPreviews();});
+// A first user interaction can unlock muted playback on restrictive mobile browsers.
+document.addEventListener('pointerdown',resumeTestimonialPreviews,{once:true,passive:true});
 
 
 /* Seamless proof-image marquee moves RIGHT; logo marquee moves LEFT. */
