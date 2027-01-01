@@ -1171,7 +1171,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
      </video>
      <button id="ignite-vsl-unmute" type="button" class="ignite-vsl-unmute">
        <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5zm4 4c2 2 2 4 0 6m3-9c3 3 3 9 0 12"/></svg>
-       <span><strong>Your video is playing</strong><span>Press to unmute</span></span>
+       <span><strong>Play video</strong><span>Press for sound</span></span>
      </button>
      <a class="ignite-vsl-unmute" id="ignite-vsl-fallback" href="https://files.leadconnectorhq.com/file/6b2aacaf99960a97feac72e4/contractor-vsl-1.mp4" target="_blank" rel="noopener noreferrer" hidden>Open video</a>
    </div>
@@ -1679,6 +1679,56 @@ window.requestAnimationFrame(animateLogos);
   video.playsInline = true;
   video.addEventListener("loadedmetadata", resumeMutedAutoplay);
   video.addEventListener("canplay", resumeMutedAutoplay);
+  // Some mobile WebKit versions report "playing" while the video stays frozen.
+  // Verify the media clock advances and restart a frozen muted preview.
+  let lastPreviewTime = -1;
+  let frozenChecks = 0;
+  let freezeRecoveries = 0;
+  const previewInView = () => {
+    const rect = video.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+  };
+  const markPlaying = () => {
+    if (startingSound || soundEnabled || !video.muted || video.paused) return;
+    label.textContent = "Your video is playing";
+    detail.textContent = "Press to unmute";
+  };
+  video.addEventListener("timeupdate", markPlaying);
+  const previewMonitor = setInterval(() => {
+    if (soundEnabled) { clearInterval(previewMonitor); return; }
+    if (startingSound || document.hidden || video.error || !previewInView()) {
+      lastPreviewTime = -1; frozenChecks = 0; return;
+    }
+    if (video.paused || video.readyState < 2) {
+      lastPreviewTime = -1; frozenChecks = 0;
+      enableManualPlay();
+      return;
+    }
+    const current = video.currentTime;
+    if (lastPreviewTime >= 0 && Math.abs(current - lastPreviewTime) < 0.04) frozenChecks++;
+    else { frozenChecks = 0; if (lastPreviewTime >= 0) freezeRecoveries = 0; }
+    lastPreviewTime = current;
+    if (frozenChecks >= 2 && freezeRecoveries < 2) {
+      freezeRecoveries++;
+      frozenChecks = 0;
+      enableManualPlay();
+      video.pause();
+      autoplayPending = false;
+      resumeMutedAutoplay();
+    }
+  }, 1000);
+  // If the browser requires an interaction, retry muted playback directly
+  // in the first eligible touch/click handler (never unmute without the button).
+  const retryFromGesture = event => {
+    if (startingSound || soundEnabled || video.error || !previewInView() || !video.paused || event.target.closest?.("button,a,input,select,textarea,label")) return;
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.loop = true;
+    Promise.resolve(video.play()).catch(enableManualPlay);
+  };
+  document.addEventListener("touchend", retryFromGesture, {passive:true});
+  document.addEventListener("click", retryFromGesture, {passive:true});
   video.addEventListener("pause", queueAutoplayRetry);
   window.addEventListener("pageshow", resumeMutedAutoplay);
   document.addEventListener("visibilitychange", () => {
