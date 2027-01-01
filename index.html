@@ -1166,7 +1166,7 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
    <p class="ignite-sales-subheadline">For remodeling and home service contractors tired of waiting on referrals, chasing tire-kickers, or fighting 5 other companies for the same shared lead.</p>
    <div class="ignite-vsl-banner">WATCH THIS FIRST</div>
    <div class="ignite-vsl-placeholder ignite-vsl" aria-label="Ignite Co. sales video">
-     <video id="ignite-vsl-video" autoplay muted playsinline loop preload="metadata" aria-label="Ignite Co. sales video">
+     <video id="ignite-vsl-video" autoplay muted playsinline webkit-playsinline loop preload="auto" aria-label="Ignite Co. sales video">
        <source src="https://files.leadconnectorhq.com/file/6b2aacaf99960a97feac72e4/contractor-vsl-1.mp4" type="video/mp4">
      </video>
      <button id="ignite-vsl-unmute" type="button" class="ignite-vsl-unmute">
@@ -1638,11 +1638,64 @@ window.requestAnimationFrame(animateLogos);
       detail.textContent = "Press to unmute";
     }
   });
+  // Resume muted autoplay when media becomes ready or the browser makes it visible.
+  // Safari and mobile browsers may defer the first play() call until then.
+  let autoplayPending = false;
+  let autoplayTimer = null;
+  let autoplayAttempts = 0;
+  const stopAutoplayRetry = () => {
+    if (autoplayTimer !== null) clearTimeout(autoplayTimer);
+    autoplayTimer = null;
+  };
+  const queueAutoplayRetry = () => {
+    if (autoplayTimer !== null || autoplayAttempts >= 8 || soundEnabled || startingSound || video.error || document.hidden) return;
+    autoplayTimer = setTimeout(() => { autoplayTimer = null; startMutedAutoplay(); }, 600);
+  };
+  function startMutedAutoplay() {
+    if (soundEnabled || startingSound || autoplayPending || video.error || document.hidden || !video.paused) return;
+    if (autoplayAttempts >= 8) { enableManualPlay(); return; }
+    autoplayAttempts++;
+    video.defaultMuted = true;
+    video.muted = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.loop = true;
+    autoplayPending = true;
+    Promise.resolve(video.play()).then(() => {
+      autoplayAttempts = 0;
+      stopAutoplayRetry();
+    }).catch(() => {
+      enableManualPlay();
+      queueAutoplayRetry();
+    }).finally(() => { autoplayPending = false; });
+  }
+  const resumeMutedAutoplay = () => {
+    if (soundEnabled || startingSound || !video.paused) return;
+    autoplayAttempts = 0;
+    startMutedAutoplay();
+  };
+  video.defaultMuted = true;
   video.muted = true;
-  video.play().catch(enableManualPlay);
+  video.playsInline = true;
+  video.addEventListener("loadedmetadata", resumeMutedAutoplay);
+  video.addEventListener("canplay", resumeMutedAutoplay);
+  video.addEventListener("pause", queueAutoplayRetry);
+  window.addEventListener("pageshow", resumeMutedAutoplay);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) resumeMutedAutoplay();
+    else stopAutoplayRetry();
+  });
+  if ("IntersectionObserver" in window) {
+    const autoplayObserver = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) resumeMutedAutoplay();
+    }, {threshold:0.1});
+    autoplayObserver.observe(video);
+  }
+  startMutedAutoplay();
   sound.addEventListener("click", async () => {
     if (startingSound || soundEnabled) return;
     startingSound = true;
+    stopAutoplayRetry();
     try {
       video.currentTime = 0;
       video.muted = false;
@@ -1659,6 +1712,7 @@ window.requestAnimationFrame(animateLogos);
       else {
         startingSound = false;
         enableManualPlay();
+        resumeMutedAutoplay();
       }
     } finally {
       startingSound = false;
