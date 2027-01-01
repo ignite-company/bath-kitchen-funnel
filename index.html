@@ -1209,13 +1209,9 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       <label class="ignite-popup-choice"><input name="project_urgency" type="radio" value="within_30_days" required>Within 30 days</label>
       <label class="ignite-popup-choice"><input name="project_urgency" type="radio" value="just_exploring" required>Just looking</label>
     </fieldset>
-    <fieldset data-quiz-page data-auto-advance hidden disabled>
-      <legend class="ignite-investment-heading" tabindex="-1">Our program</legend>
-      <div class="ignite-investment-banner"><strong>IMPORTANT: PLEASE READ BEFORE CONTINUING</strong><p class="ignite-investment-price"><b data-investment-price>Our service is a $297 USD (approx. $429 CAD) investment per month</b></p><p class="ignite-investment-on-call"><strong>This is your pay-on-call price. You save me time having to follow-up, I give you the best prices possible.</strong></p><p>We’re very transparent when it comes to business (as it should be), we don’t want you to sit through a sales pitch just to know what it costs. Most businesses spend $20-50 per day on advertising.</p></div>
-      <p class="ignite-investment-copy ignite-investment-question"><strong>Are you prepared to make this investment?</strong></p>
-      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="yes" required><span data-investment-ready>Yes, I'm ready to invest $297 USD (approx. $429 CAD)</span></label>
-      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="partner_approval" required>Yes, but I need my business partner's approval</label>
-      <label class="ignite-popup-choice"><input name="investment_ready" type="radio" value="no" required>I can't afford that right now</label>
+    <fieldset data-quiz-page hidden disabled>
+      <legend tabindex="-1">Are you sure you'll be able to attend the meeting you're about to schedule?</legend>
+      <label class="ignite-popup-field"><span>Type Yes to confirm</span><input name="meeting_commitment" type="text" autocomplete="off" autocapitalize="none" placeholder="Yes" required maxlength="20" pattern="[Yy][Ee][Ss]" title="Please type Yes to confirm"></label>
     </fieldset>
     <fieldset data-quiz-page hidden disabled>
       <legend tabindex="-1">Where can we reach you?</legend>
@@ -1223,7 +1219,6 @@ src="https://www.facebook.com/tr?id=1822916335803108&ev=PageView&noscript=1"
       <label class="ignite-popup-field"><span>Company Name</span><input name="business_name" autocomplete="organization" required minlength="2" maxlength="150"></label>
       <label class="ignite-popup-field"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
       <label class="ignite-popup-field"><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="200"></label>
-      <label class="ignite-popup-field ignite-partner-field" hidden><span>Business partner’s email</span><input name="partner_email" type="email" autocomplete="off" maxlength="200" disabled><small>Provide their email with their permission so we can invite them to the call.</small></label>
       <label class="ignite-popup-consent"><input name="consent" type="checkbox" required> I agree Ignite Co. can contact me about this request.</label>
     </fieldset>
     <input name="other_field" type="text" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -1789,12 +1784,10 @@ window.requestAnimationFrame(animateLogos);
   const next = quiz.querySelector(".ignite-popup-next");
   const back = quiz.querySelector(".ignite-popup-back");
   const error = quiz.querySelector(".ignite-popup-error");
-  const partnerField = quiz.querySelector(".ignite-partner-field");
-  const partnerEmail = quiz.elements.partner_email;
   const attribution = Object.fromEntries(widgetUrl.searchParams);
   const answers = {};
-  const TRADE=0, REVENUE=1, URGENCY=2, INVESTMENT=3, CONTACT=4;
-  function activePages() { return [TRADE,REVENUE,URGENCY,INVESTMENT,CONTACT]; }
+  const TRADE=0, REVENUE=1, URGENCY=2, COMMITMENT=3, CONTACT=4;
+  function activePages() { return [TRADE,REVENUE,URGENCY,COMMITMENT,CONTACT]; }
   let page = TRADE;
   let submitted = false;
   let submitting = false;
@@ -1825,12 +1818,7 @@ window.requestAnimationFrame(animateLogos);
   notFit.querySelector("button").addEventListener("click", () => modal.close());
   function showPage(index) {
     page = index;
-    if (modal.open) window.igniteEngagement?.event("quiz_step_view",{step_number:index+1,step_name:["trade","revenue","urgency","investment","contact"][index]});
-    if (index === INVESTMENT) {
-      const price = '$297 USD (approx. $429 CAD)';
-      quiz.querySelector('[data-investment-price]').textContent = `Our service is a ${price} investment per month`;
-      quiz.querySelector('[data-investment-ready]').textContent = `Yes, I'm ready to invest ${price}`;
-    }
+    if (modal.open) window.igniteEngagement?.event("quiz_step_view",{step_number:index+1,step_name:["trade","revenue","urgency","meeting_commitment","contact"][index]});
     pages[index].querySelectorAll('input[type="radio"]').forEach(input => { input.checked = false; });
     pages.forEach(panel => panel.querySelectorAll(".is-picking").forEach(choice => choice.classList.remove("is-picking")));
     const path = activePages();
@@ -1843,10 +1831,6 @@ window.requestAnimationFrame(animateLogos);
     back.hidden = index === TRADE || index === CONTACT && !!session;
     next.hidden = pages[index].hasAttribute("data-auto-advance");
     next.textContent = index === CONTACT ? "See available times" : "Continue";
-    const wantsPartner = index === CONTACT && answers.investment_ready === "partner_approval";
-    partnerField.hidden = partnerEmail.disabled = !wantsPartner;
-    partnerEmail.required = wantsPartner;
-    if (!wantsPartner && index === CONTACT) { partnerEmail.value = ""; delete answers.partner_email; }
     if (index > 0) pages[index].querySelector("legend")?.focus?.();
     error.hidden = true;
     quiz.scrollTop = 0;
@@ -1916,8 +1900,8 @@ window.requestAnimationFrame(animateLogos);
     const response = await fetch("/api/lead",{
       method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({...attribution,...answers,...(session||{}),application_stage:stage,
-        meeting_commitment:null,consent:true,engagement:window.igniteEngagement?.snapshot(),
-        ad_placement:attribution.placement,funnel_version:"ignite_popup_dec18",quiz_revision:"qualified_v3"})
+        meeting_commitment:answers.meeting_commitment,consent:true,engagement:window.igniteEngagement?.snapshot(),
+        ad_placement:attribution.placement,funnel_version:"ignite_popup_dec18",quiz_revision:"qualified_v4"})
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok || !result.submission_id || !result.edit_token) throw new Error(result.error || "Could not save your information. Please try again.");
@@ -1932,16 +1916,25 @@ window.requestAnimationFrame(animateLogos);
     if (submitting || submitted || advancing) return;
     const current = Object.fromEntries(new FormData(quiz));
     Object.assign(answers,current);
-    if (page === INVESTMENT && answers.investment_ready === "no") {
-      showNotFit("Thank you for your interest in Ignite Co. If your circumstances change, you're welcome to apply again.");
-      return;
+    if (page === COMMITMENT) {
+      if (String(answers.meeting_commitment || "").trim().toLowerCase() !== "yes") {
+        error.textContent = "Please type Yes to confirm you can attend the meeting.";
+        error.hidden = false;
+        return;
+      }
+      answers.meeting_commitment = "yes";
     }
     if (page !== CONTACT) {
       const path = activePages();
       showPage(path[path.indexOf(page)+1]);
       return;
     }
-    if (answers.investment_ready !== "partner_approval") delete answers.partner_email;
+    if (answers.meeting_commitment !== "yes") {
+      showPage(COMMITMENT);
+      error.textContent = "Please type Yes to confirm you can attend the meeting.";
+      error.hidden = false;
+      return;
+    }
     next.disabled = back.disabled = submitting = true;
     next.textContent = "Saving…";
     error.hidden = true;
@@ -1964,7 +1957,7 @@ window.requestAnimationFrame(animateLogos);
     if (!modal.open) {
       document.querySelectorAll(".ignite-testimonial-card video").forEach(video => video.pause());
       modal.showModal();
-      if (!modal.dataset.stage) window.igniteEngagement?.event("quiz_step_view",{step_number:page+1,step_name:["trade","revenue","urgency","investment","contact"][page]});
+      if (!modal.dataset.stage) window.igniteEngagement?.event("quiz_step_view",{step_number:page+1,step_name:["trade","revenue","urgency","meeting_commitment","contact"][page]});
     }
   }));
   modal.querySelector(".ignite-booking-dismiss").addEventListener("click", () => modal.close());
